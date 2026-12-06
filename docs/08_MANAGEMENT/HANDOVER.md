@@ -25,7 +25,8 @@ _Last updated: 2026-12-06, end of session 1._
 ## Pending approvals / decisions
 
 1. UAT of the MVP by the Product Owner (try it daily; report anything in Hebrew).
-2. Hosting choice for installing on the phone (TASK-015).
+2. First deployment to Cloudflare Pages (TASK-015): PO creates the account, then uploads `dist/`
+   following `docs/07_RELEASE/DEPLOYMENT_GUIDE.md` (or approves an assisted upload).
 
 ## Known limitations
 
@@ -39,7 +40,8 @@ _Last updated: 2026-12-06, end of session 1._
 
 1. PO runs UAT using `README.md` → "Run locally" (or after hosting, on the phone).
 2. Record UAT results in `docs/06_QA/TEST_PLAN_AND_RESULTS.md`; fix defects as BUG-xxx.
-3. Decide hosting; then Phase 9 (release checklist, release notes, user guide).
+3. Deploy (see guide), record the address in the guide, run TC-113 on the phone; then finish
+   Phase 9 (release notes, user guide).
 
 ## How to resume
 

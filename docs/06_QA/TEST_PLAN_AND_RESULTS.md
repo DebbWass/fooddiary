@@ -60,10 +60,11 @@ Run: `npm test`, `npm run typecheck`, `npm run format:check`, `npm run build`.
 
 ## Defects
 
-| ID      | Found in | Description                                                             | Status                                  |
-| ------- | -------- | ----------------------------------------------------------------------- | --------------------------------------- |
-| BUG-001 | TC-101   | Entries saved in the same minute were listed in random order            | Fixed (secondary sort by createdAt)     |
-| BUG-002 | TC-101   | Empty RTL fields showed the placeholder left-aligned ("?מה אכלת")       | Fixed (dir=auto only when text present) |
-| BUG-003 | TC-101   | Duplicate clock icon next to the native time picker                     | Fixed                                   |
-| BUG-004 | TC-106   | "נמצאו 1 רשומות" — wrong singular form                                  | Fixed                                   |
-| BUG-005 | Review   | Day heading was inside a button (invalid HTML) and read "היוםיום ראשון" | Fixed                                   |
+| ID      | Found in | Description                                                                                                                                                                                   | Status                                                                                                 |
+| ------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| BUG-001 | TC-101   | Entries saved in the same minute were listed in random order                                                                                                                                  | Fixed (secondary sort by createdAt)                                                                    |
+| BUG-002 | TC-101   | Empty RTL fields showed the placeholder left-aligned ("?מה אכלת")                                                                                                                             | Fixed (dir=auto only when text present)                                                                |
+| BUG-003 | TC-101   | Duplicate clock icon next to the native time picker                                                                                                                                           | Fixed                                                                                                  |
+| BUG-004 | TC-106   | "נמצאו 1 רשומות" — wrong singular form                                                                                                                                                        | Fixed                                                                                                  |
+| BUG-006 | Review   | Service worker cached the shell under `/index.html`; Cloudflare redirects it to `/`, and a redirected response cannot serve a navigation → offline start could fail. Also cached error pages. | Fixed (shell stored under `/`, redirect flag stripped, only OK responses cached); TC-109 re-run passed |
+| BUG-005 | Review   | Day heading was inside a button (invalid HTML) and read "היוםיום ראשון"                                                                                                                       | Fixed                                                                                                  |

@@ -27,8 +27,8 @@ npm run preview      # serve the production build: http://localhost:4173
 
 ## Install on a phone
 
-A PWA can be installed only when served over HTTPS. The build in `dist/` is static files and can be
-hosted on any static host. Hosting has not been chosen yet (see `docs/08_MANAGEMENT/DECISION_AND_APPROVAL_LOG.md`).
+A PWA can be installed only when served over HTTPS. The app is hosted on Cloudflare Pages
+(direct upload of `dist/`); see `docs/07_RELEASE/DEPLOYMENT_GUIDE.md`.
 
 ## Your data
 

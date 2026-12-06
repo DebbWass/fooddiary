@@ -3,17 +3,38 @@
  * - Navigations: network first, falling back to the cached app shell (offline).
  * - Same-origin static files: cache first, cached as they are fetched.
  * Never touches IndexedDB or diary data. Bump CACHE_VERSION on each release.
+ *
+ * The app shell is stored under './' (not './index.html'), because hosts such as
+ * Cloudflare Pages redirect /index.html to /, and browsers refuse to use a
+ * redirected response for a navigation.
  */
 const CACHE_VERSION = 'food-diary-v0.1.0';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
+const SHELL_KEY = './';
+const PRECACHE = [SHELL_KEY, './manifest.webmanifest', './icons/icon.svg'];
+
+/** Copies a response so it carries no "redirected" flag. */
+async function withoutRedirect(response) {
+  if (!response.redirected) return response;
+  return new Response(await response.blob(), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE_VERSION);
+  await Promise.all(
+    PRECACHE.map(async (path) => {
+      const response = await fetch(path, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`Precache failed: ${path}`);
+      await cache.put(path, await withoutRedirect(response));
+    }),
+  );
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -36,12 +57,15 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+        .then(async (response) => {
+          if (response.ok) {
+            const copy = await withoutRedirect(response.clone());
+            const cache = await caches.open(CACHE_VERSION);
+            await cache.put(SHELL_KEY, copy);
+          }
           return response;
         })
-        .catch(() => caches.match('./index.html').then((cached) => cached || Response.error())),
+        .catch(() => caches.match(SHELL_KEY).then((cached) => cached || Response.error())),
     );
     return;
   }
@@ -51,7 +75,7 @@ self.addEventListener('fetch', (event) => {
       (cached) =>
         cached ||
         fetch(request).then((response) => {
-          if (response.ok) {
+          if (response.ok && !response.redirected) {
             const copy = response.clone();
             caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
           }

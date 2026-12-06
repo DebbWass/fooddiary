@@ -13,7 +13,9 @@
 - Hebrew/English with RTL/LTR and localized dates (FR-008)
 - Offline service worker, web app manifest and icons; automatic dark mode
 - 47 automated tests
+- Cloudflare Pages `_headers` (security headers, cache rules) and deployment guide
 
 ### Fixed during QA
 
 - BUG-001 … BUG-005 (see `docs/06_QA/TEST_PLAN_AND_RESULTS.md`)
+- BUG-006: offline start could fail on hosts that redirect `/index.html` to `/`
