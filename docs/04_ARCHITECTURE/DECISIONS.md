@@ -1,0 +1,63 @@
+# Architecture Decision Records
+
+| ID      | Date       | Decision                                                                 | Status                                                        |
+| ------- | ---------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| ADR-001 | 2026-12-06 | Build as an installable PWA (web), not a native app                      | Approved                                                      |
+| ADR-002 | 2026-12-06 | Local-only storage in IndexedDB; no backend, no account                  | Approved                                                      |
+| ADR-003 | 2026-12-06 | Preact + TypeScript + Vite                                               | Approved                                                      |
+| ADR-004 | 2026-12-06 | Own minimal IndexedDB wrapper instead of a library                       | Proposed by dev, within approved "minimal dependencies" scope |
+| ADR-005 | 2026-12-06 | Hand-written service worker instead of a PWA plugin                      | Proposed by dev, within approved "minimal dependencies" scope |
+| ADR-006 | 2026-12-06 | Photos stored as resized JPEG Blobs inside the entry record              | Proposed by dev, implements approved FR-002                   |
+| ADR-007 | 2026-12-06 | Restore merges (upsert by id) and never deletes existing data            | Proposed by dev, implements approved FR-007 / NFR-010         |
+| ADR-008 | 2026-12-06 | Lean documentation set (~14 files) instead of the full 45-file structure | Approved                                                      |
+| ADR-009 | 2026-12-06 | Prettier + strict `tsc` as static checks; no ESLint                      | Proposed by dev, within approved "minimal dependencies" scope |
+
+## ADR-001 — PWA
+
+**Context:** single user, wants phone use, offline, simplicity. **Alternatives:** native Android;
+native Android + iOS (React Native/Flutter); desktop only. **Decision:** PWA — one codebase,
+no app store, works on all devices. **Consequences:** reliable scheduled notifications are not
+possible on iOS (reminders deferred anyway); the app must be served over HTTPS to be installed
+on a phone (hosting decision pending, see `docs/01_PROJECT/BACKLOG.md`).
+
+## ADR-002 — Local-only storage
+
+**Context:** privacy by design, one device. **Alternatives:** cloud sync with account.
+**Decision:** IndexedDB only. **Consequences:** no sync; data can be lost if browser data is
+cleared → mitigated by backup/restore and `navigator.storage.persist()`.
+
+## ADR-003 — Preact + TypeScript + Vite
+
+**Alternatives:** React (heavier, ~45 KB), vanilla JS (harder to test/maintain).
+**Decision:** Preact for size and speed with React-compatible knowledge transfer.
+
+## ADR-004 — Own IndexedDB wrapper
+
+The app needs ~6 operations. A 60-line wrapper avoids a dependency and is fully tested with
+`fake-indexeddb`.
+
+## ADR-005 — Hand-written service worker
+
+Strategy: cache-first for static assets, network-first for navigations with cache fallback;
+caches files as they are fetched, and pre-caches the shell on install. Old caches are deleted on
+activate. Bump `CACHE_VERSION` in `public/sw.js` on each release.
+
+## ADR-006 — Photo storage
+
+Photos are resized client-side (longest side 1280 px, JPEG quality 0.8, typically 100–300 KB)
+and stored as Blobs in the entry. Keeps the model simple; backup embeds them as data URLs.
+
+## ADR-007 — Merge-only restore
+
+Restoring a backup never deletes data. Entries with the same id are replaced by the backup
+version; others are added. Protects against accidental data loss.
+
+## ADR-008 — Lean documentation
+
+Only documents that carry real content are created; several suggested files are merged
+(e.g. requirements + user stories + acceptance criteria + MVP scope → `REQUIREMENTS.md`).
+
+## ADR-009 — Static checks
+
+TypeScript strict mode (with `noUncheckedIndexedAccess`) catches most issues ESLint would.
+Prettier keeps formatting consistent. ESLint can be added later if the codebase grows.

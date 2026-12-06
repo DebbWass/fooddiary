@@ -1,0 +1,19 @@
+# Changelog
+
+## [0.1.0] — 2026-12-06 (not released; awaiting UAT)
+
+### Added
+
+- Quick add with optional meal type, hunger/fullness, note and photo (FR-001, FR-002)
+- Editable meal types with time-of-day suggestion (FR-003)
+- Day view and month calendar screen (FR-004, CR-001)
+- Edit and delete with confirmation (FR-005)
+- Text search (FR-006)
+- Backup, restore (merge) and text export (FR-007)
+- Hebrew/English with RTL/LTR and localized dates (FR-008)
+- Offline service worker, web app manifest and icons; automatic dark mode
+- 47 automated tests
+
+### Fixed during QA
+
+- BUG-001 … BUG-005 (see `docs/06_QA/TEST_PLAN_AND_RESULTS.md`)
