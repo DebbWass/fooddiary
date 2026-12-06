@@ -1,7 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import type { Language, MealType } from '../types';
 import { useI18n } from '../i18n/i18n';
-import { getAllEntries, upsertEntries } from '../data/entries';
+import { getAllEntries, getEntriesInRange, upsertEntries } from '../data/entries';
 import {
   backupFileName,
   buildTextExport,
@@ -10,14 +10,23 @@ import {
   mergeMealTypes,
   parseBackup,
 } from '../utils/backup';
+import { addDays, startOfDay, toDateInputValue } from '../utils/dates';
+import { pdfFileTitle, resolveDateRange, type PdfRangeMode } from '../utils/pdfExport';
+import type { StringKey } from '../i18n/strings';
 import { Icon } from './Icon';
+import { printDiary } from './PrintDiary';
 
 const LANGUAGES: { value: Language; labelKey: 'languageHebrew' | 'languageEnglish' }[] = [
   { value: 'he', labelKey: 'languageHebrew' },
   { value: 'en', labelKey: 'languageEnglish' },
 ];
 
-/** Language, meal types and backup (FR-003, FR-007, FR-008). */
+const PDF_MODES: { value: PdfRangeMode; labelKey: StringKey }[] = [
+  { value: 'all', labelKey: 'pdfRangeAll' },
+  { value: 'range', labelKey: 'pdfRangeDates' },
+];
+
+/** Language, meal types, backup and PDF export (FR-003, FR-007, FR-008, FR-009). */
 export function SettingsView(props: {
   language: Language;
   onLanguageChange: (language: Language) => void;
@@ -32,6 +41,12 @@ export function SettingsView(props: {
   const [busy, setBusy] = useState(false);
   const [restoreStatus, setRestoreStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [pdfMode, setPdfMode] = useState<PdfRangeMode>('all');
+  const [pdfFrom, setPdfFrom] = useState(() =>
+    toDateInputValue(addDays(startOfDay(Date.now()), -6)),
+  );
+  const [pdfTo, setPdfTo] = useState(() => toDateInputValue(Date.now()));
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const renameMealType = (id: string, name: string) => {
     const trimmed = name.trim();
@@ -73,6 +88,35 @@ export function SettingsView(props: {
       const text = buildTextExport(await getAllEntries(), props.mealTypes, i18n);
       downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), backupFileName('txt'));
     });
+
+  const exportPdf = () => {
+    setPdfError(null);
+    let range: { start: number; end: number } | null = null;
+    if (pdfMode === 'range') {
+      const resolved = resolveDateRange(pdfFrom, pdfTo);
+      if (!resolved.ok) {
+        setPdfError(t(resolved.error === 'invalidRange' ? 'pdfInvalidRange' : 'pdfMissingDates'));
+        return;
+      }
+      range = { start: resolved.start, end: resolved.end };
+    }
+    return run(async () => {
+      const entries = range
+        ? await getEntriesInRange(range.start, range.end)
+        : await getAllEntries();
+      if (entries.length === 0) {
+        setPdfError(t(range ? 'pdfNoEntries' : 'pdfNoEntriesAll'));
+        return;
+      }
+      await printDiary({
+        entries,
+        mealTypes: props.mealTypes,
+        i18n,
+        range,
+        fileTitle: pdfFileTitle(range),
+      });
+    });
+  };
 
   const restore = async (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
@@ -230,6 +274,74 @@ export function SettingsView(props: {
           aria-live="polite"
         >
           {restoreStatus?.text}
+        </p>
+      </section>
+
+      <section class="card settings-section" aria-labelledby="pdf-title">
+        <h3 id="pdf-title" class="section-title">
+          {t('pdfTitle')}
+        </h3>
+        <div class="segmented" role="group" aria-label={t('pdfRangeLabel')}>
+          {PDF_MODES.map((m) => (
+            <button
+              type="button"
+              key={m.value}
+              class="segment"
+              aria-pressed={pdfMode === m.value}
+              onClick={() => {
+                setPdfMode(m.value);
+                setPdfError(null);
+              }}
+            >
+              {t(m.labelKey)}
+            </button>
+          ))}
+        </div>
+        {pdfMode === 'range' && (
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">{t('pdfFrom')}</span>
+              <input
+                type="date"
+                class="input"
+                value={pdfFrom}
+                max={pdfTo || undefined}
+                onInput={(e) => {
+                  setPdfFrom((e.currentTarget as HTMLInputElement).value);
+                  setPdfError(null);
+                }}
+              />
+            </label>
+            <label class="field">
+              <span class="field-label">{t('pdfTo')}</span>
+              <input
+                type="date"
+                class="input"
+                value={pdfTo}
+                min={pdfFrom || undefined}
+                onInput={(e) => {
+                  setPdfTo((e.currentTarget as HTMLInputElement).value);
+                  setPdfError(null);
+                }}
+              />
+            </label>
+          </div>
+        )}
+        <p id="pdf-hint" class="muted small">
+          {t('pdfHint')}
+        </p>
+        <button
+          type="button"
+          class="button button-primary"
+          disabled={busy}
+          aria-describedby="pdf-hint"
+          onClick={exportPdf}
+        >
+          <Icon name="file" size={18} />
+          {t('pdfExport')}
+        </button>
+        <p class="form-error" role="status" aria-live="polite">
+          {pdfError}
         </p>
       </section>
 

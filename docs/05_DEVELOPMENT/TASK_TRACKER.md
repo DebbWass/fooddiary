@@ -22,3 +22,4 @@ acceptance (UAT) is tracked separately in the last column.
 | TASK-013 | Visual design, dark mode, accessibility                 | NFR-005–007             | High     | all UI     | Completed  | TC-110                                 | Pending UAT      |
 | TASK-014 | Photo attach + resize                                   | FR-002                  | Medium   | 006        | In Testing | TC-111 awaiting UAT                    | Pending UAT      |
 | TASK-015 | Hosting on Cloudflare (D19, D20)                        | NFR-004                 | Medium   | 012        | In Testing | TC-114 passed; TC-113 on phone pending | Phone install    |
+| TASK-016 | PDF export with date range / all (CR-002)               | FR-009                  | Medium   | 004, 010   | In Testing | TC-008 passed; TC-115 partly, UAT      | Pending UAT      |

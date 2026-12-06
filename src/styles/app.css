@@ -891,3 +891,102 @@ img {
     animation: none !important;
   }
 }
+
+/* ---------- PDF export (print only) ---------- */
+
+.print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    min-height: 0;
+  }
+
+  /* Only the generated diary is printed; the app, dialogs and toasts are hidden. */
+  body > :not(.print-root) {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+}
+
+.print-document h1 {
+  font-size: 18pt;
+}
+
+.print-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block-end: 8pt;
+  margin-block-end: 6pt;
+  border-block-end: 1.5pt solid #5e8366;
+}
+
+.print-muted {
+  color: #555;
+}
+
+.print-day h2 {
+  font-size: 13pt;
+  color: #4a6c52;
+  margin-block: 12pt 4pt;
+  break-after: avoid;
+}
+
+.print-entry {
+  display: flex;
+  gap: 10pt;
+  align-items: flex-start;
+  padding-block: 5pt;
+  border-block-end: 0.5pt solid #ddd;
+  break-inside: avoid;
+}
+
+.print-entry-main {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.print-entry-head {
+  display: flex;
+  gap: 8pt;
+  font-size: 10pt;
+}
+
+.print-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-meal {
+  color: #4a6c52;
+}
+
+.print-text,
+.print-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.print-photo {
+  inline-size: 30mm;
+  max-block-size: 30mm;
+  object-fit: cover;
+  border-radius: 4pt;
+}

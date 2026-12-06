@@ -1,13 +1,14 @@
 # Handover
 
-_Last updated: 2026-12-06, end of session 1._
+_Last updated: 2026-12-06, end of session 2 (CR-002 PDF export)._
 
 ## Current state
 
 - **Phase:** MVP implemented and tested by the dev team; waiting for Product Owner UAT.
-- **Last completed task:** TASK-013 (visual design / accessibility) and QA bug fixes BUG-001…005.
+- **Last completed task:** TASK-016 PDF export (CR-002, FR-009) on branch
+  `claude/export-food-diary-pdf-a2416a` — implemented and unit/component tested; not merged, not deployed.
 - **Implementation:** all FR-001…FR-008 implemented. See `docs/02_REQUIREMENTS/TRACEABILITY_MATRIX.md`.
-- **Repository:** local git, branch `main`. No remote (by decision D17).
+- **Repository:** git, branch `main`; remote `origin` = https://github.com/DebbWass/fooddiary (D26, replaces D17).
 
 ## Key files
 
@@ -18,11 +19,15 @@ _Last updated: 2026-12-06, end of session 1._
 | Entry UI     | `src/components/{QuickAdd,EntryFields,EntryList,EntryEditor,Dialog}.tsx` |
 | Data         | `src/data/{db,entries,settings}.ts`                                      |
 | Localization | `src/i18n/{strings.ts,i18n.tsx}`                                         |
+| PDF export   | `src/utils/pdfExport.ts`, `src/components/PrintDiary.tsx`, print CSS     |
 | Utilities    | `src/utils/{dates,meals,text,image,backup}.ts`                           |
 | Offline      | `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`           |
 | Tests        | `tests/*.test.ts(x)`                                                     |
 
 ## Pending approvals / decisions
+
+0. CR-002: design approved (D22–D25). PO to run TC-115 (real "Save as PDF"
+   on desktop and phone, with a photo), then merge the branch and release (bump version + `CACHE_VERSION`).
 
 1. UAT of the MVP by the Product Owner (try it daily; report anything in Hebrew).
 2. Live at https://fooddiary.my-food-diary.workers.dev (D20, D21). PO to install on the phone from this

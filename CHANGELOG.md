@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Export the diary to PDF (FR-009, CR-002): all entries or a from–to date range, via the
+  device print dialog ("Save as PDF"); grouped by day, with details, notes and photos
+- 8 automated tests (55 in total)
+
 ## [0.1.0] — 2026-12-06 (deployed to Cloudflare; awaiting UAT)
 
 ### Added

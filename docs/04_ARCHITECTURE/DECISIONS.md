@@ -61,3 +61,12 @@ Only documents that carry real content are created; several suggested files are 
 
 TypeScript strict mode (with `noUncheckedIndexedAccess`) catches most issues ESLint would.
 Prettier keeps formatting consistent. ESLint can be added later if the codebase grows.
+
+## ADR-010 — PDF export through the print dialog (CR-002, approved D22)
+
+- **Context:** The PO asked to export the diary to PDF. Generating a PDF in JavaScript needs a library
+  plus an embedded Hebrew font and bidi handling (hundreds of KB, new runtime dependency).
+- **Decision:** Render a print-only document (`components/PrintDiary.tsx`) and call `window.print()`;
+  the user chooses "Save as PDF". The document title is set to an ASCII file name while printing.
+- **Consequences:** No dependency, correct Hebrew/RTL and mixed text, works offline, on Android, iOS and
+  desktop. One extra step for the user (choose "Save as PDF"). Layout depends slightly on the browser.
