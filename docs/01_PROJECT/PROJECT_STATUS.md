@@ -2,15 +2,15 @@
 
 _Last updated: 2026-12-06 (session 2 — CR-002 PDF export)_
 
-| Item              | Status                                                                     |
-| ----------------- | -------------------------------------------------------------------------- |
-| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**        |
-| Version           | 0.1.0 — live at https://fooddiary.my-food-diary.workers.dev                |
-| Tasks             | 12 Completed · 5 In Testing (011, 012, 014, 015, 016) — of 16              |
-| Automated tests   | 55 / 55 passing                                                            |
-| Open defects      | 0 (5 found and fixed during QA, see `docs/06_QA/TEST_PLAN_AND_RESULTS.md`) |
-| Pending decisions | None (CR-002 design approved: D22–D25)                                     |
-| Pending approvals | UAT of the MVP (US-001 … US-010); UAT of PDF export (TC-115)               |
+| Item              | Status                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                        |
+| Version           | 0.2.0 (PDF export) — built, to upload; live at https://fooddiary.my-food-diary.workers.dev |
+| Tasks             | 12 Completed · 5 In Testing (011, 012, 014, 015, 016) — of 16                              |
+| Automated tests   | 55 / 55 passing                                                                            |
+| Open defects      | 0 (5 found and fixed during QA, see `docs/06_QA/TEST_PLAN_AND_RESULTS.md`)                 |
+| Pending decisions | None (CR-002 design approved: D22–D25)                                                     |
+| Pending approvals | UAT of the MVP (US-001 … US-010); UAT of PDF export (TC-115)                               |
 
 ## Phases
 

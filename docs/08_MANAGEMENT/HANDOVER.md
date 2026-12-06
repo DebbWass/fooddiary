@@ -26,8 +26,8 @@ _Last updated: 2026-12-06, end of session 2 (CR-002 PDF export)._
 
 ## Pending approvals / decisions
 
-0. CR-002: design approved (D22–D25). PO to run TC-115 (real "Save as PDF"
-   on desktop and phone, with a photo), then merge the branch and release (bump version + `CACHE_VERSION`).
+0. CR-002: design approved (D22–D25), merged, released as v0.2.0 (upload `dist/` to Cloudflare).
+   PO to run TC-115 on the live site (real "Save as PDF" on desktop and phone, with a photo).
 
 1. UAT of the MVP by the Product Owner (try it daily; report anything in Hebrew).
 2. Live at https://fooddiary.my-food-diary.workers.dev (D20, D21). PO to install on the phone from this
