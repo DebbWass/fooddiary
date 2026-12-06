@@ -11,6 +11,7 @@
 | BL-007 | Undo after delete                                           | Today: confirmation dialog only.                                  |
 | BL-008 | ESLint                                                      | If the codebase grows (ADR-009).                                  |
 | BL-009 | Browser E2E tests (e.g. Playwright)                         | Manual browser tests today.                                       |
+| BL-010 | Cache the app on the very first visit (BUG-007)             | E.g. inject the hashed asset list into `sw.js` at build time.     |
 
 ## Out of scope (by product definition)
 

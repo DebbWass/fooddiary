@@ -25,8 +25,8 @@ _Last updated: 2026-12-06, end of session 1._
 ## Pending approvals / decisions
 
 1. UAT of the MVP by the Product Owner (try it daily; report anything in Hebrew).
-2. First deployment to Cloudflare Pages (TASK-015): PO creates the account, then uploads `dist/`
-   following `docs/07_RELEASE/DEPLOYMENT_GUIDE.md` (or approves an assisted upload).
+2. Deployed 2026-12-06 at an earlier workers.dev address (D20). PO to decide whether
+   to keep this address, then install on the phone (TC-113).
 
 ## Known limitations
 

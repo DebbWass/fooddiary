@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.0] — 2026-12-06 (not released; awaiting UAT)
+## [0.1.0] — 2026-12-06 (deployed to Cloudflare; awaiting UAT)
 
 ### Added
 

@@ -26,21 +26,22 @@ Run: `npm test`, `npm run typecheck`, `npm run format:check`, `npm run build`.
 
 ## Manual test cases (browser)
 
-| ID     | Steps                                                    | Expected                                             | Req.           |
-| ------ | -------------------------------------------------------- | ---------------------------------------------------- | -------------- |
-| TC-101 | Type mixed Hebrew/English text, press Enter              | Saved, box cleared, entry shown, toast "נשמר"        | FR-001, FR-008 |
-| TC-102 | Open details, set meal, hunger 3, fullness 3, note; save | Card shows meal tag, dots and note                   | FR-002         |
-| TC-103 | Reload page                                              | Entries persist                                      | NFR-010        |
-| TC-104 | Open calendar; select another day; select back           | Grid in Hebrew, dot on days with entries, list below | FR-004         |
-| TC-105 | Tap entry, change time to 07:30, save                    | Order updates, toast "נשמר"                          | FR-005         |
-| TC-106 | Search "GRANOLA"                                         | Matching entry found, grouped by date                | FR-006         |
-| TC-107 | Settings → English, back to diary                        | All text English, LTR, Hebrew entry text still RTL   | FR-008         |
-| TC-108 | Edit → Delete → confirm                                  | Confirmation shown; entry removed; toast "Deleted"   | FR-005         |
-| TC-109 | Stop the server, reload                                  | App and data load from cache                         | NFR-004        |
-| TC-110 | Light and dark color scheme                              | Both themes readable                                 | NFR-007        |
-| TC-111 | Add a photo from gallery/camera                          | Thumbnail shown, stored resized                      | FR-002         |
-| TC-112 | Download backup; restore it; export text                 | Files downloaded; restore reports count              | FR-007         |
-| TC-113 | Install to home screen on a phone                        | App opens standalone                                 | NFR-004        |
+| ID     | Steps                                                        | Expected                                                         | Req.           |
+| ------ | ------------------------------------------------------------ | ---------------------------------------------------------------- | -------------- |
+| TC-101 | Type mixed Hebrew/English text, press Enter                  | Saved, box cleared, entry shown, toast "נשמר"                    | FR-001, FR-008 |
+| TC-102 | Open details, set meal, hunger 3, fullness 3, note; save     | Card shows meal tag, dots and note                               | FR-002         |
+| TC-103 | Reload page                                                  | Entries persist                                                  | NFR-010        |
+| TC-104 | Open calendar; select another day; select back               | Grid in Hebrew, dot on days with entries, list below             | FR-004         |
+| TC-105 | Tap entry, change time to 07:30, save                        | Order updates, toast "נשמר"                                      | FR-005         |
+| TC-106 | Search "GRANOLA"                                             | Matching entry found, grouped by date                            | FR-006         |
+| TC-107 | Settings → English, back to diary                            | All text English, LTR, Hebrew entry text still RTL               | FR-008         |
+| TC-108 | Edit → Delete → confirm                                      | Confirmation shown; entry removed; toast "Deleted"               | FR-005         |
+| TC-109 | Stop the server, reload                                      | App and data load from cache                                     | NFR-004        |
+| TC-110 | Light and dark color scheme                                  | Both themes readable                                             | NFR-007        |
+| TC-111 | Add a photo from gallery/camera                              | Thumbnail shown, stored resized                                  | FR-002         |
+| TC-112 | Download backup; restore it; export text                     | Files downloaded; restore reports count                          | FR-007         |
+| TC-113 | Install to home screen on a phone                            | App opens standalone                                             | NFR-004        |
+| TC-114 | Live site: headers, redirects, service worker, offline cache | Security headers on all files; app shell cached without redirect | NFR-001/004    |
 
 ## Results — 2026-12-06 (v0.1.0)
 
@@ -55,8 +56,19 @@ Run: `npm test`, `npm run typecheck`, `npm run format:check`, `npm run build`.
 | Console errors                          | None                                                                      |
 | TC-111 photo                            | **Not executed** — needs a real file picker / camera; awaiting UAT        |
 | TC-112 backup/restore/export in browser | **Not executed in browser** — logic covered by TC-006; awaiting UAT       |
-| TC-113 install on phone                 | **Not executed** — requires HTTPS hosting (pending decision)              |
+| TC-113 install on phone                 | **Not executed** — awaiting the PO on her phone                           |
 | Screen reader                           | **Not executed** — semantic structure reviewed in accessibility tree only |
+
+## Results — live deployment 2026-12-06
+
+| Check                                 | Result                                                                                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TC-114 site loads (Chromium, desktop) | **Passed** — Hebrew RTL diary shown                                                                                                                     |
+| TC-114 headers                        | **Passed** — CSP, nosniff, no-referrer on all files; `no-cache` on `/`, `sw.js`, manifest; `immutable` on `assets/`; `_headers` itself not served (404) |
+| TC-114 `/index.html`                  | Redirects to `/`, as anticipated by the BUG-006 fix; the cached shell is not a redirect                                                                 |
+| TC-114 service worker + cache         | **Passed** — active; shell, JS, CSS, manifest and icon cached after the second load                                                                     |
+| Offline on the live site              | **Not executed** — the test browser cannot be disconnected; verified locally (TC-109)                                                                   |
+| TC-113 install on phone               | **Not executed** — awaiting the PO on her phone                                                                                                         |
 
 ## Defects
 
@@ -67,4 +79,5 @@ Run: `npm test`, `npm run typecheck`, `npm run format:check`, `npm run build`.
 | BUG-003 | TC-101   | Duplicate clock icon next to the native time picker                                                                                                                                           | Fixed                                                                                                  |
 | BUG-004 | TC-106   | "נמצאו 1 רשומות" — wrong singular form                                                                                                                                                        | Fixed                                                                                                  |
 | BUG-006 | Review   | Service worker cached the shell under `/index.html`; Cloudflare redirects it to `/`, and a redirected response cannot serve a navigation → offline start could fail. Also cached error pages. | Fixed (shell stored under `/`, redirect flag stripped, only OK responses cached); TC-109 re-run passed |
+| BUG-007 | TC-114   | On the very first visit the JS/CSS are not cached yet (service worker not in control), so offline use works from the second online visit                                                      | Open — workaround: open twice while online; backlog BL-010                                             |
 | BUG-005 | Review   | Day heading was inside a button (invalid HTML) and read "היוםיום ראשון"                                                                                                                       | Fixed                                                                                                  |

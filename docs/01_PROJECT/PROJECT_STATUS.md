@@ -5,11 +5,11 @@ _Last updated: 2026-12-06 (session 1)_
 | Item              | Status                                                                     |
 | ----------------- | -------------------------------------------------------------------------- |
 | Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**        |
-| Version           | 0.1.0 (local only, not published)                                          |
+| Version           | 0.1.0 — live at an earlier workers.dev address                |
 | Tasks             | 12 Completed · 3 In Testing (011, 012, 014) · 1 In Progress (015) — of 15  |
 | Automated tests   | 47 / 47 passing                                                            |
 | Open defects      | 0 (5 found and fixed during QA, see `docs/06_QA/TEST_PLAN_AND_RESULTS.md`) |
-| Pending decisions | None. Hosting decided: Cloudflare Pages (D19)                              |
+| Pending decisions | Keep or rename the public address (see decision log)                       |
 | Pending approvals | UAT of the MVP (US-001 … US-010)                                           |
 
 ## Phases

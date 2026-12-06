@@ -11,7 +11,12 @@ Diary data never reaches Cloudflare — it stays in the browser on the user's de
    (if the name is taken Cloudflare suggests another; record the final address below).
 4. If Web Analytics is offered, leave it **off** (NFR-002).
 
-Final address: _to be filled in after the first deployment_
+Final address: **an earlier workers.dev address** (first deployed 2026-12-06 by the PO
+through the dashboard upload). Cloudflare now places dashboard uploads under **Workers** (static
+assets) rather than the classic Pages product; `_headers` works the same way there (verified).
+
+Note: the diary is stored per address. If the address (worker name or `workers.dev` subdomain) is
+ever changed, move the data with **Backup → Restore**.
 
 ## Every deployment
 
@@ -19,9 +24,11 @@ Final address: _to be filled in after the first deployment_
    ```
    npm run typecheck && npm test && npm run build
    ```
-2. In the Cloudflare project: **Create deployment** (or "Upload assets") → drag the **contents of
-   the `dist` folder** (or the folder itself) → **Deploy**.
+2. In the Cloudflare dashboard open the project (**Workers & Pages** → the app) and upload a new
+   version: drag the **`dist` folder only** (11 files) — never the project folder, which contains
+   thousands of tool files and exceeds the 1000-file upload limit → **Deploy**.
 3. Open the address, check the diary loads, then record the deployment in `CHANGELOG.md`.
+4. On the phone, open the app twice while online so the new version is fully cached for offline use.
 
 Before releasing a new version: bump `version` in `package.json` and `CACHE_VERSION` in
 `public/sw.js`, so phones pick up the update and old cached files are removed.
