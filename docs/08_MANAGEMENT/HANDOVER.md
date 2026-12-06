@@ -25,8 +25,8 @@ _Last updated: 2026-12-06, end of session 1._
 ## Pending approvals / decisions
 
 1. UAT of the MVP by the Product Owner (try it daily; report anything in Hebrew).
-2. Deployed 2026-12-06 at an earlier workers.dev address (D20). PO to decide whether
-   to keep this address, then install on the phone (TC-113).
+2. Live at https://fooddiary.my-food-diary.workers.dev (D20, D21). PO to install on the phone from this
+   address only (TC-113) and open it twice while online (BUG-007).
 
 ## Known limitations
 

@@ -11,8 +11,9 @@ Diary data never reaches Cloudflare — it stays in the browser on the user's de
    (if the name is taken Cloudflare suggests another; record the final address below).
 4. If Web Analytics is offered, leave it **off** (NFR-002).
 
-Final address: **an earlier workers.dev address** (first deployed 2026-12-06 by the PO
-through the dashboard upload). Cloudflare now places dashboard uploads under **Workers** (static
+Final address: **https://fooddiary.my-food-diary.workers.dev** (first deployed 2026-12-06 by the PO through the
+dashboard upload; worker renamed `(earlier name)` → `fooddairy` → `fooddiary` and account subdomain
+`(earlier name)` → `my-food-diary` the same day, D21). Earlier addresses no longer respond. Cloudflare now places dashboard uploads under **Workers** (static
 assets) rather than the classic Pages product; `_headers` works the same way there (verified).
 
 Note: the diary is stored per address. If the address (worker name or `workers.dev` subdomain) is

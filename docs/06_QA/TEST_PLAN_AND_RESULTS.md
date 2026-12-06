@@ -61,14 +61,15 @@ Run: `npm test`, `npm run typecheck`, `npm run format:check`, `npm run build`.
 
 ## Results — live deployment 2026-12-06
 
-| Check                                 | Result                                                                                                                                                  |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TC-114 site loads (Chromium, desktop) | **Passed** — Hebrew RTL diary shown                                                                                                                     |
-| TC-114 headers                        | **Passed** — CSP, nosniff, no-referrer on all files; `no-cache` on `/`, `sw.js`, manifest; `immutable` on `assets/`; `_headers` itself not served (404) |
-| TC-114 `/index.html`                  | Redirects to `/`, as anticipated by the BUG-006 fix; the cached shell is not a redirect                                                                 |
-| TC-114 service worker + cache         | **Passed** — active; shell, JS, CSS, manifest and icon cached after the second load                                                                     |
-| Offline on the live site              | **Not executed** — the test browser cannot be disconnected; verified locally (TC-109)                                                                   |
-| TC-113 install on phone               | **Not executed** — awaiting the PO on her phone                                                                                                         |
+| Check                                                             | Result                                                                                                                                                  |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TC-114 site loads (Chromium, desktop)                             | **Passed** — Hebrew RTL diary shown                                                                                                                     |
+| TC-114 headers                                                    | **Passed** — CSP, nosniff, no-referrer on all files; `no-cache` on `/`, `sw.js`, manifest; `immutable` on `assets/`; `_headers` itself not served (404) |
+| TC-114 `/index.html`                                              | Redirects to `/`, as anticipated by the BUG-006 fix; the cached shell is not a redirect                                                                 |
+| TC-114 service worker + cache                                     | **Passed** — active; shell, JS, CSS, manifest and icon cached after the second load                                                                     |
+| Offline on the live site                                          | **Not executed** — the test browser cannot be disconnected; verified locally (TC-109)                                                                   |
+| TC-113 install on phone                                           | **Not executed** — awaiting the PO on her phone                                                                                                         |
+| TC-114 after rename (https://fooddiary.my-food-diary.workers.dev) | **Passed** — diary loads in Hebrew RTL, CSP present, manifest served, service worker active; old addresses no longer resolve                            |
 
 ## Defects
 
