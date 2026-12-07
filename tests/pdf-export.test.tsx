@@ -73,6 +73,16 @@ describe('pdf export in settings', () => {
     await screen.findByText('ייצוא ל-PDF');
   };
 
+  /** Waits until the print document for the current selection is ready (contains `text`). */
+  const waitForPrepared = async (text: string) => {
+    await waitFor(() => {
+      const roots = document.querySelectorAll('.print-root');
+      expect(roots.length).toBe(1);
+      expect(roots[0]!.textContent).toContain(text);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  };
+
   it('shows a message when there is nothing to export', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     await openSettings();
@@ -81,14 +91,16 @@ describe('pdf export in settings', () => {
     expect(print).not.toHaveBeenCalled();
   });
 
-  it('exports all entries, then cleans up after printing', async () => {
+  it('prints all entries within the tap itself (iPhone Safari), then cleans up', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     await addEntry({ text: 'שקשוקה', eatenAt: at(2026, 11, 3, 9), hungerBefore: 4 });
     await addEntry({ text: 'Pasta', eatenAt: at(2026, 12, 5, 19), note: 'עם חברים' });
     await openSettings();
+    await waitForPrepared('Pasta');
     fireEvent.click(screen.getByText('יצירת PDF'));
 
-    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    // Synchronous: nothing may be awaited between the tap and window.print() (BUG-008).
+    expect(print).toHaveBeenCalledTimes(1);
     const root = document.querySelector('.print-root')!;
     expect(root.getAttribute('dir')).toBe('rtl');
     expect(root.textContent).toContain('שקשוקה');
@@ -99,8 +111,21 @@ describe('pdf export in settings', () => {
     expect(document.title).toMatch(/^food-diary-all-\d{4}-\d{2}-\d{2}$/);
 
     window.dispatchEvent(new Event('afterprint'));
-    expect(document.querySelector('.print-root')).toBeNull();
     expect(document.title).not.toMatch(/^food-diary/);
+
+    // Leaving the settings screen removes the print document.
+    fireEvent.click(screen.getByLabelText('חזרה ליומן'));
+    await waitFor(() => expect(document.querySelector('.print-root')).toBeNull());
+  });
+
+  it('still prints when tapped before the document is ready', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    await addEntry({ text: 'early', eatenAt: at(2026, 12, 5, 19) });
+    await openSettings();
+    fireEvent.click(screen.getByText('יצירת PDF'));
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    await waitForPrepared('early');
+    window.dispatchEvent(new Event('afterprint'));
   });
 
   it('exports only the chosen date range', async () => {
@@ -111,9 +136,10 @@ describe('pdf export in settings', () => {
     fireEvent.click(screen.getByText('טווח תאריכים'));
     fireEvent.input(screen.getByLabelText('מתאריך'), { target: { value: '2026-12-01' } });
     fireEvent.input(screen.getByLabelText('עד תאריך'), { target: { value: '2026-12-08' } });
+    await waitForPrepared('inside');
     fireEvent.click(screen.getByText('יצירת PDF'));
 
-    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    expect(print).toHaveBeenCalledTimes(1);
     const root = document.querySelector('.print-root')!;
     expect(root.textContent).toContain('inside');
     expect(root.textContent).not.toContain('outside');

@@ -1,16 +1,16 @@
 # Project Status
 
-_Last updated: 2026-12-06 (session 2 — CR-002 PDF export)_
+_Last updated: 2026-12-07 (session 3 — BUG-008 iPhone PDF export)_
 
-| Item              | Status                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------ |
-| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                        |
-| Version           | 0.2.0 (PDF export) — built, to upload; live at https://fooddiary.my-food-diary.workers.dev |
-| Tasks             | 12 Completed · 5 In Testing (011, 012, 014, 015, 016) — of 16                              |
-| Automated tests   | 55 / 55 passing                                                                            |
-| Open defects      | 0 (5 found and fixed during QA, see `docs/06_QA/TEST_PLAN_AND_RESULTS.md`)                 |
-| Pending decisions | None (CR-002 design approved: D22–D25)                                                     |
-| Pending approvals | UAT of the MVP (US-001 … US-010); UAT of PDF export (TC-115)                               |
+| Item              | Status                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                                    |
+| Version           | 0.2.1 (BUG-008 iPhone PDF fix) — built, to upload; live at https://fooddiary.my-food-diary.workers.dev |
+| Tasks             | 12 Completed · 5 In Testing (011, 012, 014, 015, 016) — of 16                                          |
+| Automated tests   | 56 / 56 passing                                                                                        |
+| Open defects      | 0 — BUG-008 (iPhone PDF) fixed in v0.2.1 (D27); iPhone retest pending                                  |
+| Pending decisions | None (CR-002 design approved: D22–D25)                                                                 |
+| Pending approvals | UAT of the MVP (US-001 … US-010); UAT of PDF export (TC-115)                                           |
 
 ## Phases
 

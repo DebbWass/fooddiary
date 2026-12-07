@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1] — 2026-12-07 (built for Cloudflare upload; iPhone retest pending)
+
+### Fixed
+
+- BUG-008: "Create PDF" did nothing on iPhone. The PDF document is now prepared in advance,
+  so the print dialog opens directly from the tap, as iOS Safari requires
+- 1 automated test (56 in total)
+
 ## [0.2.0] — 2026-12-06 (built for Cloudflare upload; PDF export awaiting UAT)
 
 ### Added

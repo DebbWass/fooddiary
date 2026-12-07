@@ -1,6 +1,13 @@
 # Handover
 
-_Last updated: 2026-12-06, end of session 2 (CR-002 PDF export)._
+_Last updated: 2026-12-07, session 3 (BUG-008: PDF export did nothing on iPhone)._
+
+**Session 3:** PO reported that "Create PDF" does not respond on iPhone. Cause: `window.print()` was
+called after awaited IndexedDB/photo loading, so iOS Safari no longer treated it as part of the tap.
+Fix approved (D27) and committed on branch `claude/iphone-pdf-export-f3658c` as v0.2.1: `SettingsView`
+prepares the print document whenever the selection changes (`preparePrintDiary` in
+`PrintDiary.tsx`), and the tap calls `print()` synchronously. Next: merge to `main` and push
+(D26), upload `dist/` to Cloudflare, PO retests TC-115 on the iPhone (Safari and home-screen app).
 
 ## Current state
 
@@ -26,7 +33,8 @@ _Last updated: 2026-12-06, end of session 2 (CR-002 PDF export)._
 
 ## Pending approvals / decisions
 
-0. CR-002: design approved (D22–D25), merged, released as v0.2.0 (upload `dist/` to Cloudflare).
+0. BUG-008 fixed in v0.2.1 (D27): upload `dist/` to Cloudflare; PO retests PDF export on the iPhone.
+   CR-002: design approved (D22–D25), merged, released as v0.2.0.
    PO to run TC-115 on the live site (real "Save as PDF" on desktop and phone, with a photo).
 
 1. UAT of the MVP by the Product Owner (try it daily; report anything in Hebrew).

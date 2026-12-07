@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Language, MealType } from '../types';
 import { useI18n } from '../i18n/i18n';
 import { getAllEntries, getEntriesInRange, upsertEntries } from '../data/entries';
@@ -14,7 +14,7 @@ import { addDays, startOfDay, toDateInputValue } from '../utils/dates';
 import { pdfFileTitle, resolveDateRange, type PdfRangeMode } from '../utils/pdfExport';
 import type { StringKey } from '../i18n/strings';
 import { Icon } from './Icon';
-import { printDiary } from './PrintDiary';
+import { preparePrintDiary, type PreparedPrint } from './PrintDiary';
 
 const LANGUAGES: { value: Language; labelKey: 'languageHebrew' | 'languageEnglish' }[] = [
   { value: 'he', labelKey: 'languageHebrew' },
@@ -25,6 +25,12 @@ const PDF_MODES: { value: PdfRangeMode; labelKey: StringKey }[] = [
   { value: 'all', labelKey: 'pdfRangeAll' },
   { value: 'range', labelKey: 'pdfRangeDates' },
 ];
+
+/** The PDF document being prepared (or ready) for the current selection. */
+interface PdfPreparation {
+  promise: Promise<PreparedPrint>;
+  ready: PreparedPrint | null;
+}
 
 /** Language, meal types, backup and PDF export (FR-003, FR-007, FR-008, FR-009). */
 export function SettingsView(props: {
@@ -47,6 +53,47 @@ export function SettingsView(props: {
   );
   const [pdfTo, setPdfTo] = useState(() => toDateInputValue(Date.now()));
   const [pdfError, setPdfError] = useState<string | null>(null);
+  /** Bumped after a restore, so the prepared PDF document includes the restored entries. */
+  const [pdfDataVersion, setPdfDataVersion] = useState(0);
+  const pdfPreparation = useRef<PdfPreparation | null>(null);
+
+  const pdfRange = pdfMode === 'range' ? resolveDateRange(pdfFrom, pdfTo) : null;
+  const pdfKey = !pdfRange ? 'all' : pdfRange.ok ? `${pdfRange.start}-${pdfRange.end}` : null;
+
+  // The document is prepared ahead of time, because iPhone Safari opens the print
+  // dialog only when window.print() runs directly in the tap (BUG-008).
+  useEffect(() => {
+    if (pdfKey === null) return;
+    const range = pdfRange?.ok ? { start: pdfRange.start, end: pdfRange.end } : null;
+    let cancelled = false;
+    const promise = (async () => {
+      const entries = range
+        ? await getEntriesInRange(range.start, range.end)
+        : await getAllEntries();
+      return preparePrintDiary({
+        entries,
+        mealTypes: props.mealTypes,
+        i18n,
+        range,
+        fileTitle: pdfFileTitle(range),
+      });
+    })();
+    const preparation: PdfPreparation = { promise, ready: null };
+    promise.then(
+      (prepared) => {
+        if (cancelled) prepared.dispose();
+        else preparation.ready = prepared;
+      },
+      () => undefined,
+    );
+    pdfPreparation.current = preparation;
+    return () => {
+      cancelled = true;
+      preparation.ready?.dispose();
+      if (pdfPreparation.current === preparation) pdfPreparation.current = null;
+    };
+    // i18n changes exactly when the language does; pdfRange is derived from pdfKey.
+  }, [pdfKey, props.mealTypes, i18n, pdfDataVersion]);
 
   const renameMealType = (id: string, name: string) => {
     const trimmed = name.trim();
@@ -89,32 +136,28 @@ export function SettingsView(props: {
       downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), backupFileName('txt'));
     });
 
+  const printPrepared = (prepared: PreparedPrint, all: boolean) => {
+    if (prepared.entryCount === 0) setPdfError(t(all ? 'pdfNoEntriesAll' : 'pdfNoEntries'));
+    else prepared.print();
+  };
+
   const exportPdf = () => {
     setPdfError(null);
-    let range: { start: number; end: number } | null = null;
-    if (pdfMode === 'range') {
-      const resolved = resolveDateRange(pdfFrom, pdfTo);
-      if (!resolved.ok) {
-        setPdfError(t(resolved.error === 'invalidRange' ? 'pdfInvalidRange' : 'pdfMissingDates'));
-        return;
-      }
-      range = { start: resolved.start, end: resolved.end };
+    if (pdfRange && !pdfRange.ok) {
+      setPdfError(t(pdfRange.error === 'invalidRange' ? 'pdfInvalidRange' : 'pdfMissingDates'));
+      return;
     }
+    const preparation = pdfPreparation.current;
+    if (!preparation) return;
+    // Usual case: the document is ready, so print() runs synchronously inside the tap.
+    if (preparation.ready) {
+      printPrepared(preparation.ready, !pdfRange);
+      return;
+    }
+    // Tapped before the document was ready (e.g. many photos): wait, then print.
     return run(async () => {
-      const entries = range
-        ? await getEntriesInRange(range.start, range.end)
-        : await getAllEntries();
-      if (entries.length === 0) {
-        setPdfError(t(range ? 'pdfNoEntries' : 'pdfNoEntriesAll'));
-        return;
-      }
-      await printDiary({
-        entries,
-        mealTypes: props.mealTypes,
-        i18n,
-        range,
-        fileTitle: pdfFileTitle(range),
-      });
+      const prepared = await preparation.promise;
+      if (pdfPreparation.current === preparation) printPrepared(prepared, !pdfRange);
     });
   };
 
@@ -136,6 +179,7 @@ export function SettingsView(props: {
       const count = await upsertEntries(parsed.entries);
       props.onMealTypesChange(mergeMealTypes(props.mealTypes, parsed.mealTypes));
       props.onDataChanged();
+      setPdfDataVersion((v) => v + 1);
       setRestoreStatus({ ok: true, text: t('restoreDone', { count }) });
     } catch {
       setRestoreStatus({ ok: false, text: t('errorGeneric') });

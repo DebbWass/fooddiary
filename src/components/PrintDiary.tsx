@@ -91,22 +91,29 @@ function imagesLoaded(root: HTMLElement): Promise<unknown> {
   );
 }
 
-/** Removes a previous print document, if any (e.g. when "afterprint" never fired). */
-let cleanupPrevious: (() => void) | null = null;
+/** A diary document rendered ahead of time, ready to print on the next tap. */
+export interface PreparedPrint {
+  entryCount: number;
+  /**
+   * Opens the print dialog. Synchronous on purpose: iPhone/iPad Safari only opens it
+   * when window.print() runs directly inside the tap, with nothing awaited before it.
+   */
+  print: () => void;
+  /** Removes the document, frees the photo URLs and restores the page title. */
+  dispose: () => void;
+}
 
 /**
- * Renders the diary into a print-only container and opens the browser's print dialog,
- * where the user picks "Save as PDF". Everything happens on the device; no network.
+ * Renders the diary into a hidden, print-only container and waits for its photos,
+ * so that a later tap can call print() at once. Everything happens on the device; no network.
  */
-export async function printDiary(options: {
+export async function preparePrintDiary(options: {
   entries: Entry[];
   mealTypes: MealType[];
   i18n: I18n;
   range: { start: number; end: number } | null;
   fileTitle: string;
-}): Promise<void> {
-  cleanupPrevious?.();
-
+}): Promise<PreparedPrint> {
   const photoUrls = new Map<string, string>();
   for (const entry of options.entries)
     if (entry.photo) photoUrls.set(entry.id, URL.createObjectURL(entry.photo));
@@ -128,19 +135,33 @@ export async function printDiary(options: {
     root,
   );
 
-  const previousTitle = document.title;
-  const cleanup = () => {
-    window.removeEventListener('afterprint', cleanup);
-    render(null, root);
-    root.remove();
-    for (const url of photoUrls.values()) URL.revokeObjectURL(url);
-    document.title = previousTitle;
-    if (cleanupPrevious === cleanup) cleanupPrevious = null;
+  let previousTitle: string | null = null;
+  const restoreTitle = () => {
+    window.removeEventListener('afterprint', restoreTitle);
+    if (previousTitle !== null) document.title = previousTitle;
+    previousTitle = null;
   };
-  cleanupPrevious = cleanup;
+  let disposed = false;
 
   await imagesLoaded(root);
-  document.title = options.fileTitle;
-  window.addEventListener('afterprint', cleanup);
-  window.print();
+
+  return {
+    entryCount: options.entries.length,
+    print: () => {
+      if (disposed) return;
+      if (previousTitle === null) previousTitle = document.title;
+      // Browsers suggest the page title as the PDF file name.
+      document.title = options.fileTitle;
+      window.addEventListener('afterprint', restoreTitle);
+      window.print();
+    },
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      restoreTitle();
+      render(null, root);
+      root.remove();
+      for (const url of photoUrls.values()) URL.revokeObjectURL(url);
+    },
+  };
 }
