@@ -84,7 +84,8 @@ case-insensitive and ignores Hebrew niqqud.
 ### Settings
 
 1. Language: עברית / English.
-2. Meal types: list with rename (inline text field) and delete; "Add meal type" field.
+2. Meal types: list with a colour circle, rename (inline text field) and delete; "Add meal type" field.
+   Tapping the circle opens a row of 8 colours below the type; choosing one closes it (CR-005).
 3. More tracking: switches for "Physical activity" and "Weight" (off by default; off hides, never deletes).
 4. Backup & data: "Download backup", "Restore from backup" (file picker), "Export as text".
 5. Privacy note: "Your diary is stored only on this device."
@@ -115,6 +116,27 @@ Saving again replaces it.", optional note. Both: Save, Cancel, and Delete with c
 - Rounded cards (14px radius), soft borders rather than heavy shadows.
 - Touch targets ≥ 44px. Visible focus ring in the accent color.
 - Dark mode via `prefers-color-scheme`; reduced motion respected.
+
+### Meal-type colours (CR-005)
+
+Each meal type has one colour from a calm palette; each colour has a stripe, a pale tag background and
+a dark text tone, with separate light and dark-mode values (`app.css`, `[data-meal-color]`).
+
+| Colour     | Stripe (light) | Default for |
+| ---------- | -------------- | ----------- |
+| honey      | `#D9A441`      | Breakfast   |
+| sage       | `#6E9A72`      | Lunch       |
+| lavender   | `#8B80C9`      | Dinner      |
+| terracotta | `#C2643F`      | Snack       |
+| sky        | `#5B93C7`      | —           |
+| rose       | `#C9708F`      | —           |
+| olive      | `#8F9A4A`      | —           |
+| sand       | `#9A948A`      | —           |
+
+- Entry card: 5px stripe on the inline-start edge; meal tag in the pale background with the dark text.
+- Meal chips: a small dot in the colour; the chosen chip takes the pale background and a coloured border.
+- PDF: the meal name as a rounded label in the light-mode colours.
+- Colour is never the only signal: the meal name is always written.
 
 ## 5. Localization
 

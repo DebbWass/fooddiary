@@ -47,11 +47,18 @@ async function loadImage(blob: Blob): Promise<HTMLImageElement | null> {
 async function drawOp(ctx: CanvasRenderingContext2D, op: DrawOp, photos: Map<string, Blob>) {
   if (op.kind === 'text') {
     ctx.font = fontOf(op.style);
-    ctx.fillStyle = STYLES[op.style].color;
+    ctx.fillStyle = op.color ?? STYLES[op.style].color;
     ctx.direction = op.dir;
     ctx.textAlign = op.align;
     ctx.textBaseline = 'middle';
     ctx.fillText(op.text, op.x, op.y);
+  } else if (op.kind === 'box') {
+    ctx.fillStyle = op.color;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function')
+      ctx.roundRect(op.x, op.y, op.width, op.height, op.height / 2);
+    else ctx.rect(op.x, op.y, op.width, op.height);
+    ctx.fill();
   } else if (op.kind === 'rule') {
     ctx.fillStyle = op.color;
     ctx.fillRect(op.x, op.y, op.width, op.thickness);

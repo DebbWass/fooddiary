@@ -25,3 +25,4 @@ acceptance (UAT) is tracked separately in the last column.
 | TASK-017 | Physical activity tracker (CR-003)                      | FR-010                  | Medium   | 004, 010   | In Testing | TC-009, TC-011 passed; TC-116 passed   | Pending UAT      |
 | TASK-018 | Weight tracker with graph (CR-003)                      | FR-011                  | Medium   | 004, 010   | In Testing | TC-009–011 passed; TC-117 passed       | Pending UAT      |
 | TASK-016 | PDF export with date range / all (CR-002)               | FR-009                  | Medium   | 004, 010   | In Testing | TC-008/012 passed; BUG-011 fixed       | Pending UAT      |
+| TASK-019 | Meal-type colours with a colour picker (CR-005)         | FR-012                  | Medium   | 005, 010   | In Testing | TC-013 passed; TC-118 dev-browser      | Pending UAT      |

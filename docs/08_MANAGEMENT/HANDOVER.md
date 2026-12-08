@@ -1,6 +1,17 @@
 # Handover
 
-_Last updated: 2026-12-08, session 5 (BUG-011 / CR-004: PDF file created in the app)._
+_Last updated: 2026-12-08, session 6 (CR-005: meal-type colours)._
+
+**Session 6:** PO asked to see meal types in colour (to notice e.g. how much she snacked) and to let
+each user choose the colours. After a mock-up, PO approved (D33–D35): a palette of 8 calm colours chosen
+in Settings → Meal types (tap the circle); colours on entry cards (stripe + tag), meal chips and the PDF;
+defaults breakfast honey, lunch sage, dinner lavender, snack terracotta; a new type gets the next unused
+colour. New: `utils/mealColors.ts`, `MealType.color` (optional key), `MealTag` in `EntryList.tsx`,
+`[data-meal-color]` rules in `app.css` (light + dark), a `box` draw op in `pdfLayout.ts`/`pdfRender.ts`,
+`tests/meal-colors.test.tsx` (Vitest now loads `app.css` as text for it, see `vite.config.ts`). ADR-013.
+Version 0.4.0, committed on branch `claude/meal-categories-colors-38e9cc`, merged to `main` and pushed
+(D36); not deployed yet. Next: `npm run build`, upload `dist/` to Cloudflare; PO tries the colours (TC-118).
+Note: the JS bundle is 29.98 KB gzip, right at NFR-005's 30 KB limit (RSK-05).
 
 **Session 5:** PO sent a video: "Create PDF" still did nothing on iPhone (v0.2.1, app opened from the
 home screen). Cause: iOS ignores `window.print()` in home-screen web apps, so the BUG-008 fix could not
@@ -50,13 +61,15 @@ prepares the print document whenever the selection changes (`preparePrintDiary` 
 | PDF export   | `src/utils/pdf{Export,Diary,Layout,Render,Writer}.ts`                                             |
 | Activity     | `src/data/activities.ts`, `src/components/{ActivityEditor,ActivityList}.tsx`                      |
 | Weight       | `src/data/weights.ts`, `src/utils/weightChart.ts`, `src/components/{WeightEditor,WeightView}.tsx` |
+| Meal colours | `src/utils/mealColors.ts`, `[data-meal-color]` in `src/styles/app.css`                            |
 | Utilities    | `src/utils/{dates,meals,text,image,backup}.ts`                                                    |
 | Offline      | `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`                                    |
 | Tests        | `tests/*.test.ts(x)`                                                                              |
 
 ## Pending approvals / decisions
 
-0. BUG-011 fixed in v0.3.1 (D30–D32, merged and pushed): upload `dist/` to Cloudflare; PO retests PDF export on the iPhone (home-screen app and Safari).
+0. CR-005 (v0.4.0, merged and pushed, D36): upload `dist/` to Cloudflare; PO runs TC-118 on the phone.
+   BUG-011 fixed in v0.3.1 (D30–D32, merged and pushed): upload `dist/` to Cloudflare; PO retests PDF export on the iPhone (home-screen app and Safari).
    CR-002: design approved (D22–D25), merged, released as v0.2.0.
    PO to run TC-115 on the live site (save the PDF from the share sheet on the phone, open the download on the computer, with a photo).
 

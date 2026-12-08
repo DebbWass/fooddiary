@@ -17,5 +17,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
+    // Lets tests read app.css as text (?raw) to check the meal colours (CR-005).
+    css: { include: [/\/styles\/app\.css/] },
   },
 });

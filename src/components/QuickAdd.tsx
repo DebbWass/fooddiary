@@ -8,6 +8,7 @@ import { fromDateAndTime, toDateInputValue, toTimeInputValue, withTimeOfDay } fr
 import { suggestMealTypeId } from '../utils/meals';
 import { EntryDetailsFields, type EntryDetails } from './EntryFields';
 import { Icon } from './Icon';
+import { MealTag } from './EntryList';
 import { errorMessageKey } from '../errors';
 
 /** Fixed quick-add box at the top of the day view (FR-001, FR-002). */
@@ -139,9 +140,10 @@ export function QuickAdd(props: {
           />
         </label>
         {!showDetails && mealTypeId && (
-          <span class="meal-tag">
-            {i18n.mealTypeName(props.mealTypes.find((m) => m.id === mealTypeId)!)}
-          </span>
+          <MealTag
+            mealType={props.mealTypes.find((m) => m.id === mealTypeId)!}
+            mealTypes={props.mealTypes}
+          />
         )}
         <button
           type="button"

@@ -461,6 +461,166 @@ img {
   font-size: 0.85rem;
 }
 
+/* ---------- Meal colours (CR-005); light values mirror utils/mealColors.ts ---------- */
+
+[data-meal-color='honey'] {
+  --meal-stripe: #d9a441;
+  --meal-bg: #faeeda;
+  --meal-text: #633806;
+}
+
+[data-meal-color='sage'] {
+  --meal-stripe: #6e9a72;
+  --meal-bg: #e6efe2;
+  --meal-text: #2f4f33;
+}
+
+[data-meal-color='lavender'] {
+  --meal-stripe: #8b80c9;
+  --meal-bg: #eeedfe;
+  --meal-text: #3c3489;
+}
+
+[data-meal-color='terracotta'] {
+  --meal-stripe: #c2643f;
+  --meal-bg: #faece7;
+  --meal-text: #712b13;
+}
+
+[data-meal-color='sky'] {
+  --meal-stripe: #5b93c7;
+  --meal-bg: #e6f1fb;
+  --meal-text: #0c447c;
+}
+
+[data-meal-color='rose'] {
+  --meal-stripe: #c9708f;
+  --meal-bg: #fbeaf0;
+  --meal-text: #72243e;
+}
+
+[data-meal-color='olive'] {
+  --meal-stripe: #8f9a4a;
+  --meal-bg: #f0f2dd;
+  --meal-text: #474d17;
+}
+
+[data-meal-color='sand'] {
+  --meal-stripe: #9a948a;
+  --meal-bg: #f1efe8;
+  --meal-text: #444441;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-meal-color='honey'] {
+    --meal-stripe: #e2b663;
+    --meal-bg: #3d3220;
+    --meal-text: #f3d9a4;
+  }
+
+  [data-meal-color='sage'] {
+    --meal-stripe: #8db394;
+    --meal-bg: #2c3a2e;
+    --meal-text: #cfe3cf;
+  }
+
+  [data-meal-color='lavender'] {
+    --meal-stripe: #a69ddb;
+    --meal-bg: #312e48;
+    --meal-text: #d9d5f6;
+  }
+
+  [data-meal-color='terracotta'] {
+    --meal-stripe: #d98462;
+    --meal-bg: #42291f;
+    --meal-text: #f2c4b0;
+  }
+
+  [data-meal-color='sky'] {
+    --meal-stripe: #7daedc;
+    --meal-bg: #1f3242;
+    --meal-text: #c4ddf3;
+  }
+
+  [data-meal-color='rose'] {
+    --meal-stripe: #da8fa9;
+    --meal-bg: #432a33;
+    --meal-text: #f2c8d6;
+  }
+
+  [data-meal-color='olive'] {
+    --meal-stripe: #aab466;
+    --meal-bg: #33361f;
+    --meal-text: #dde2b4;
+  }
+
+  [data-meal-color='sand'] {
+    --meal-stripe: #b3aea5;
+    --meal-bg: #363431;
+    --meal-text: #e0ddd6;
+  }
+}
+
+.meal-tag[data-meal-color] {
+  background: var(--meal-bg);
+  color: var(--meal-text);
+}
+
+.entry-card[data-meal-color],
+.entry-card[data-meal-color]:hover {
+  border-inline-start: 5px solid var(--meal-stripe);
+}
+
+.chip[data-meal-color]::before {
+  content: '';
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--meal-stripe);
+}
+
+.chip[data-meal-color][aria-pressed='true'] {
+  background: var(--meal-bg);
+  border-color: var(--meal-stripe);
+  box-shadow: inset 0 0 0 1px var(--meal-stripe);
+  color: var(--meal-text);
+  font-weight: 600;
+}
+
+.swatch-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.swatch {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--meal-stripe);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.swatch-button[aria-pressed='true'] .swatch {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.swatch-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding-block: 4px 8px;
+}
+
 /* ---------- Day view ---------- */
 
 .day-nav,

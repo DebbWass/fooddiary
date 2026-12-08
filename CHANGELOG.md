@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] — 2026-12-08 (merged to `main` and pushed; to upload to Cloudflare; awaiting UAT)
+
+### Added
+
+- Meal-type colours (FR-012, CR-005): every meal type has a colour from a calm palette of 8, readable
+  in light and dark mode. Entry cards show a coloured stripe and meal tag (day, calendar, search); the
+  meal chips show a coloured dot; the PDF shows the meal name as a coloured label
+- Settings → Meal types: tap the circle next to a type to choose its colour. Defaults: breakfast
+  honey, lunch sage, dinner lavender, snack terracotta; a new type gets the next unused colour
+- Colours are kept in the backup (format unchanged; older backups restore with the default colours)
+- 8 automated tests (107 in total)
+
 ## [0.3.1] — 2026-12-08 (merged to `main` and pushed; to upload to Cloudflare; iPhone retest pending)
 
 ### Fixed

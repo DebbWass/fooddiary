@@ -27,6 +27,8 @@ export const STYLES: Record<StyleName, TextStyle> = {
 
 const LINE_HEIGHT = 1.45;
 const HEAD_GAP = 8;
+/** Space between a coloured label's text and the edge of its background. */
+const PILL_PADDING = 5;
 export const PHOTO_SIZE = 85; // 30 mm
 const PHOTO_GAP = 10;
 const RULES = {
@@ -42,9 +44,19 @@ export interface Paragraph {
 }
 
 /** A unit of content, kept on one page when it fits (like CSS break-inside: avoid). */
+/** A short part of a block's head line, optionally drawn as a coloured label. */
+export interface HeadPart {
+  text: string;
+  style: StyleName;
+  /** Overrides the style's text colour. */
+  color?: string;
+  /** A rounded background behind the text, like the meal tag in the app. */
+  background?: string;
+}
+
 export interface Block {
   /** One line of short parts placed side by side, e.g. time and meal type. */
-  head?: { text: string; style: StyleName }[];
+  head?: HeadPart[];
   paragraphs: Paragraph[];
   /** A square photo at the inline end of the block. */
   photoId?: string;
@@ -69,7 +81,10 @@ export type DrawOp =
       y: number;
       dir: Direction;
       align: 'left' | 'right';
+      /** Overrides the style's colour. */
+      color?: string;
     }
+  | { kind: 'box'; x: number; y: number; width: number; height: number; color: string }
   | { kind: 'photo'; id: string; x: number; y: number; size: number }
   | { kind: 'rule'; x: number; y: number; width: number; thickness: number; color: string };
 
@@ -189,18 +204,33 @@ function layoutBlock(block: Block, page: PageSpec, dir: Direction, measure: Meas
     const height = Math.max(...block.head.map((part) => lineHeight(part.style)));
     const ops: DrawOp[] = [];
     let x = dir === 'rtl' ? textRight : textLeft;
+    const forward = dir === 'rtl' ? -1 : 1;
     for (const part of block.head) {
+      const textWidth = measure(part.text, part.style);
+      const inset = part.background ? PILL_PADDING : 0;
+      const width = textWidth + 2 * inset;
+      if (part.background) {
+        const boxHeight = STYLES[part.style].size + 2 * 2;
+        ops.push({
+          kind: 'box',
+          x: dir === 'rtl' ? x - width : x,
+          y: (height - boxHeight) / 2,
+          width,
+          height: boxHeight,
+          color: part.background,
+        });
+      }
       ops.push({
         kind: 'text',
         text: part.text,
         style: part.style,
-        x,
+        x: x + forward * inset,
         y: height / 2,
         dir,
         align: dir === 'rtl' ? 'right' : 'left',
+        ...(part.color ? { color: part.color } : {}),
       });
-      const advance = measure(part.text, part.style) + HEAD_GAP;
-      x += dir === 'rtl' ? -advance : advance;
+      x += forward * (width + HEAD_GAP);
     }
     rows.push({ height, ops });
   }

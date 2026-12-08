@@ -1,10 +1,11 @@
-import type { Activity, Entry, MealType, WeightRecord } from '../types';
+import type { Activity, Entry, MealColor, MealType, WeightRecord } from '../types';
 import type { I18n } from '../i18n/i18n';
 import { activityDetails } from '../components/ActivityList';
 import { downloadBlob } from './backup';
 import { addDays } from './dates';
 import { dayItems, groupEntriesByDay } from './pdfExport';
-import { textDirection, type Block } from './pdfLayout';
+import { textDirection, type Block, type HeadPart } from './pdfLayout';
+import { MEAL_COLOR_VALUES, resolveMealColors } from './mealColors';
 import { renderBlocksToPdf } from './pdfRender';
 
 export interface DiaryPdfContent {
@@ -27,6 +28,7 @@ export function buildDiaryBlocks(content: DiaryPdfContent): Block[] {
   const { t } = i18n;
   const dir = i18n.dir;
   const mealById = new Map(content.mealTypes.map((m) => [m.id, i18n.mealTypeName(m)]));
+  const mealColors = resolveMealColors(content.mealTypes);
   const groups = groupEntriesByDay(entries, activities, weights);
   const count = entries.length + activities.length + weights.length;
   const first = content.range?.start ?? groups[0]?.day ?? content.now;
@@ -101,7 +103,7 @@ export function buildDiaryBlocks(content: DiaryPdfContent): Block[] {
       blocks.push({
         head: [
           { text: i18n.formatTime(entry.eatenAt), style: 'time' },
-          ...(meal ? [{ text: meal, style: 'meal' as const }] : []),
+          ...(meal ? [mealHead(meal, mealColors.get(entry.mealTypeId!))] : []),
         ],
         paragraphs: [
           userText(entry.text),
@@ -152,4 +154,11 @@ export async function deliverPdf(file: File): Promise<void> {
     }
   }
   downloadBlob(file, file.name);
+}
+
+/** The meal type as a label in its colour (CR-005). */
+function mealHead(text: string, color: MealColor | undefined): HeadPart {
+  if (!color) return { text, style: 'meal' };
+  const values = MEAL_COLOR_VALUES[color];
+  return { text, style: 'meal', color: values.text, background: values.background };
 }

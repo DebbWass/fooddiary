@@ -8,7 +8,7 @@
  * Cloudflare Pages redirect /index.html to /, and browsers refuse to use a
  * redirected response for a navigation.
  */
-const CACHE_VERSION = 'food-diary-v0.3.1';
+const CACHE_VERSION = 'food-diary-v0.4.0';
 const SHELL_KEY = './';
 const PRECACHE = [SHELL_KEY, './manifest.webmanifest', './icons/icon.svg'];
 

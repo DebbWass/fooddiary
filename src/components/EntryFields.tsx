@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/i18n';
 import type { StringKey } from '../i18n/strings';
 import { resizeImage } from '../utils/image';
 import { usePhotoUrl } from '../hooks';
+import { resolveMealColors } from '../utils/mealColors';
 import { Icon } from './Icon';
 
 /** Optional details of an entry, shared by quick add and the editor (FR-002). */
@@ -23,6 +24,7 @@ export function MealTypePicker(props: {
 }) {
   const { t, mealTypeName } = useI18n();
   if (props.mealTypes.length === 0) return null;
+  const colors = resolveMealColors(props.mealTypes);
   return (
     <div class="field">
       <span class="field-label" aria-hidden="true">
@@ -34,6 +36,7 @@ export function MealTypePicker(props: {
             type="button"
             key={m.id}
             class="chip"
+            data-meal-color={colors.get(m.id)}
             aria-pressed={props.value === m.id}
             onClick={() => props.onChange(props.value === m.id ? undefined : m.id)}
           >

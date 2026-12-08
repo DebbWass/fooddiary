@@ -10,6 +10,7 @@ import {
 import type { I18n } from '../i18n/i18n';
 import { fromDateAndTime, toDateInputValue } from './dates';
 import { dayItems, groupEntriesByDay } from './pdfExport';
+import { isMealColor } from './mealColors';
 
 export const BACKUP_APP_ID = 'food-diary';
 /** Version 2 adds activities, weights and the optional-tracker switches (CR-003). */
@@ -200,6 +201,8 @@ function parseMealType(raw: unknown): MealType {
     if (typeof raw.name !== 'string') throw new BackupFormatError('Bad meal type name');
     mealType.name = raw.name;
   }
+  // An unknown colour (e.g. from a newer version) is dropped; the default colour is used.
+  if (isMealColor(raw.color)) mealType.color = raw.color;
   if (!mealType.defaultKey && !mealType.name?.trim())
     throw new BackupFormatError('Meal type without a name');
   return mealType;

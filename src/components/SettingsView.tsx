@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Features, Language, MealType } from '../types';
+import type { Features, Language, MealColor, MealType } from '../types';
+import { MEAL_COLORS } from '../types';
 import { useI18n } from '../i18n/i18n';
 import { getAllEntries, getEntriesInRange, upsertEntries } from '../data/entries';
 import { getActivitiesInRange, getAllActivities, upsertActivities } from '../data/activities';
@@ -17,6 +18,7 @@ import { pdfFileTitle, resolveDateRange, type PdfRangeMode } from '../utils/pdfE
 import type { StringKey } from '../i18n/strings';
 import { Icon } from './Icon';
 import { createDiaryPdf, deliverPdf } from '../utils/pdfDiary';
+import { MEAL_COLOR_LABELS, nextFreeMealColor, resolveMealColors } from '../utils/mealColors';
 
 const LANGUAGES: { value: Language; labelKey: 'languageHebrew' | 'languageEnglish' }[] = [
   { value: 'he', labelKey: 'languageHebrew' },
@@ -56,6 +58,9 @@ export function SettingsView(props: {
   const i18n = useI18n();
   const { t } = i18n;
   const [newMealName, setNewMealName] = useState('');
+  /** The meal type whose colour palette is open. */
+  const [colorPickerId, setColorPickerId] = useState<string | null>(null);
+  const mealColors = resolveMealColors(props.mealTypes);
   const [busy, setBusy] = useState(false);
   const [restoreStatus, setRestoreStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -137,11 +142,18 @@ export function SettingsView(props: {
     );
   };
 
+  const setMealColor = (id: string, color: MealColor) => {
+    props.onMealTypesChange(props.mealTypes.map((m) => (m.id === id ? { ...m, color } : m)));
+  };
+
   const addMealType = (e: Event) => {
     e.preventDefault();
     const name = newMealName.trim();
     if (!name) return;
-    props.onMealTypesChange([...props.mealTypes, { id: crypto.randomUUID(), name }]);
+    props.onMealTypesChange([
+      ...props.mealTypes,
+      { id: crypto.randomUUID(), name, color: nextFreeMealColor(props.mealTypes) },
+    ]);
     setNewMealName('');
   };
 
@@ -266,34 +278,83 @@ export function SettingsView(props: {
         </h3>
         <p class="muted">{t('mealTypesHint')}</p>
         <ul class="meal-type-list">
-          {props.mealTypes.map((m) => (
-            <li key={m.id} class="meal-type-row">
-              <input
-                class="input"
-                dir="auto"
-                aria-label={t('mealTypeNameLabel')}
-                maxLength={60}
-                // Key by language so translated default names refresh on language change.
-                key={`${m.id}-${i18n.language}-${m.name ?? ''}`}
-                defaultValue={i18n.mealTypeName(m)}
-                onBlur={(e) => renameMealType(m.id, (e.currentTarget as HTMLInputElement).value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
-                }}
-              />
-              <button
-                type="button"
-                class="icon-button"
-                aria-label={t('mealTypeDelete', { name: i18n.mealTypeName(m) })}
-                title={t('mealTypeDelete', { name: i18n.mealTypeName(m) })}
-                onClick={() =>
-                  props.onMealTypesChange(props.mealTypes.filter((x) => x.id !== m.id))
-                }
-              >
-                <Icon name="trash" size={20} />
-              </button>
-            </li>
-          ))}
+          {props.mealTypes.map((m) => {
+            const name = i18n.mealTypeName(m);
+            const color = mealColors.get(m.id)!;
+            const open = colorPickerId === m.id;
+            return (
+              <li key={m.id}>
+                <div class="meal-type-row">
+                  <button
+                    type="button"
+                    id={`meal-color-${m.id}`}
+                    class="swatch-button"
+                    data-meal-color={color}
+                    aria-expanded={open}
+                    aria-controls={`meal-colors-${m.id}`}
+                    aria-label={t('mealTypeColor', { name, color: t(MEAL_COLOR_LABELS[color]) })}
+                    title={t('mealTypeColor', { name, color: t(MEAL_COLOR_LABELS[color]) })}
+                    onClick={() => setColorPickerId(open ? null : m.id)}
+                  >
+                    <span class="swatch" aria-hidden="true" />
+                  </button>
+                  <input
+                    class="input"
+                    dir="auto"
+                    aria-label={t('mealTypeNameLabel')}
+                    maxLength={60}
+                    // Key by language so translated default names refresh on language change.
+                    key={`${m.id}-${i18n.language}-${m.name ?? ''}`}
+                    defaultValue={i18n.mealTypeName(m)}
+                    onBlur={(e) =>
+                      renameMealType(m.id, (e.currentTarget as HTMLInputElement).value)
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
+                    }}
+                  />
+                  <button
+                    type="button"
+                    class="icon-button"
+                    aria-label={t('mealTypeDelete', { name: i18n.mealTypeName(m) })}
+                    title={t('mealTypeDelete', { name: i18n.mealTypeName(m) })}
+                    onClick={() =>
+                      props.onMealTypesChange(props.mealTypes.filter((x) => x.id !== m.id))
+                    }
+                  >
+                    <Icon name="trash" size={20} />
+                  </button>
+                </div>
+                {open && (
+                  <div
+                    id={`meal-colors-${m.id}`}
+                    class="swatch-palette"
+                    role="group"
+                    aria-label={t('mealColorChoose', { name })}
+                  >
+                    {MEAL_COLORS.map((c) => (
+                      <button
+                        type="button"
+                        key={c}
+                        class="swatch-button"
+                        data-meal-color={c}
+                        aria-pressed={c === color}
+                        aria-label={t(MEAL_COLOR_LABELS[c])}
+                        title={t(MEAL_COLOR_LABELS[c])}
+                        onClick={() => {
+                          setMealColor(m.id, c);
+                          setColorPickerId(null);
+                          document.getElementById(`meal-color-${m.id}`)?.focus();
+                        }}
+                      >
+                        <span class="swatch" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
         <form class="meal-type-row" onSubmit={addMealType}>
           <input

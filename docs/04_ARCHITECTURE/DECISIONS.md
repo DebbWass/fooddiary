@@ -93,3 +93,16 @@ Prettier keeps formatting consistent. ESLint can be added later if the codebase 
 - **Consequences:** No dependency and no embedded font; Hebrew, English, mixed lines and emoji look as
   in the app; works in the home-screen app. Text in the PDF cannot be selected or searched; about
   100–300 KB per page. The "Create PDF" button is disabled for the moment the file is being created.
+
+## ADR-013 — Meal-type colours as palette keys (CR-005, approved D33–D35)
+
+- **Context:** The PO asked to see meal types in colour (e.g. to notice snacks at a glance) and to let
+  each user choose the colours.
+- **Decision:** A meal type stores an optional colour **key** from a fixed palette of 8
+  (`MealType.color`), not a colour value. `utils/mealColors.ts` resolves the colour of each type
+  (chosen → built-in default → first unused). The screen colours, light and dark, are CSS custom
+  properties on `[data-meal-color]` in `app.css`; the light values are repeated in
+  `MEAL_COLOR_VALUES` for the PDF, and `tests/meal-colors.test.tsx` checks that the two agree.
+- **Consequences:** Every colour is readable in both themes (WCAG AA for the tag text); no data
+  migration (missing colour = default); backup format unchanged (an optional field; an unknown
+  colour from a newer version is ignored). No new dependency.

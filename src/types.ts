@@ -10,12 +10,27 @@ export const SCALE_VALUES: readonly ScaleValue[] = [1, 2, 3, 4, 5];
 export const DEFAULT_MEAL_KEYS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
 export type DefaultMealKey = (typeof DEFAULT_MEAL_KEYS)[number];
 
+/** Calm palette for meal types (CR-005). The colour values live in app.css and mealColors.ts. */
+export const MEAL_COLORS = [
+  'honey',
+  'sage',
+  'lavender',
+  'terracotta',
+  'sky',
+  'rose',
+  'olive',
+  'sand',
+] as const;
+export type MealColor = (typeof MEAL_COLORS)[number];
+
 export interface MealType {
   id: string;
   /** Set for built-in types; the translated name is shown until the user renames it. */
   defaultKey?: DefaultMealKey;
   /** User-provided name. When set, it overrides the translated default name. */
   name?: string;
+  /** Chosen colour. When missing, a default is used (see utils/mealColors.ts). */
+  color?: MealColor;
 }
 
 export interface Entry {
