@@ -9,9 +9,9 @@ new dependency (D31, ADR-012). New: `utils/pdfWriter.ts`, `utils/pdfLayout.ts`, 
 `utils/pdfDiary.ts`; removed `components/PrintDiary.tsx` and the print CSS. The file is created when
 Settings opens or the selection changes; the tap opens the share sheet synchronously (phone) or
 downloads (computer). In tests the canvas renderer is mocked globally (`tests/setup.ts`); the blocks
-passed to it are checked instead. Version 0.3.1, on branch `claude/iphone-pdf-export-6eeb0f`, **not
-committed yet**. Next: PO approval to commit, merge and push; build and upload `dist/`; PO retests
-TC-115 on the iPhone from the home-screen app and in Safari.
+passed to it are checked instead. Version 0.3.1, committed on branch `claude/iphone-pdf-export-6eeb0f`, merged to `main`
+and pushed to GitHub (D32); not deployed yet. Next: `npm run build`, upload `dist/` to Cloudflare; PO
+retests TC-115 on the iPhone from the home-screen app and in Safari.
 
 **Session 4:** PO asked for weight tracking and a free-text physical-activity log (with duration and
 distance). Weight conflicted with the written vision ("not a weight-loss app"); the PO decided weight
@@ -56,7 +56,7 @@ prepares the print document whenever the selection changes (`preparePrintDiary` 
 
 ## Pending approvals / decisions
 
-0. BUG-011 fixed in v0.3.1 (D30, D31): commit/merge/push (PO approval), upload `dist/`; PO retests PDF export on the iPhone (home-screen app and Safari).
+0. BUG-011 fixed in v0.3.1 (D30–D32, merged and pushed): upload `dist/` to Cloudflare; PO retests PDF export on the iPhone (home-screen app and Safari).
    CR-002: design approved (D22–D25), merged, released as v0.2.0.
    PO to run TC-115 on the live site (save the PDF from the share sheet on the phone, open the download on the computer, with a photo).
 

@@ -2,15 +2,15 @@
 
 _Last updated: 2026-12-08 (session 5 — BUG-011 / CR-004, PDF file on iPhone)_
 
-| Item              | Status                                                                                                                                                          |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                                                                                             |
-| Version           | 0.3.1 (BUG-011 fix, CR-004) on branch `claude/iphone-pdf-export-6eeb0f`, not committed yet; live site runs 0.3.0 at https://fooddiary.my-food-diary.workers.dev |
-| Tasks             | 12 Completed · 7 In Testing (011, 012, 014, 015, 016, 017, 018) — of 18                                                                                         |
-| Automated tests   | 99 / 99 passing                                                                                                                                                 |
-| Open defects      | BUG-011 (PDF in the iPhone home-screen app) fixed in 0.3.1, pending iPhone retest; BUG-007 open (BL-010)                                                        |
-| Pending decisions | Commit / merge / push of 0.3.1 (CR-004: D30, D31)                                                                                                               |
-| Pending approvals | UAT of the MVP (US-001 … US-010); PDF export (TC-115); weight & activity (US-011 … US-013)                                                                      |
+| Item              | Status                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                                                                                   |
+| Version           | 0.3.1 (BUG-011 fix, CR-004) merged to `main` and pushed (D32) — not deployed yet; live site runs 0.3.0 at https://fooddiary.my-food-diary.workers.dev |
+| Tasks             | 12 Completed · 7 In Testing (011, 012, 014, 015, 016, 017, 018) — of 18                                                                               |
+| Automated tests   | 99 / 99 passing                                                                                                                                       |
+| Open defects      | BUG-011 (PDF in the iPhone home-screen app) fixed in 0.3.1, pending iPhone retest; BUG-007 open (BL-010)                                              |
+| Pending decisions | None (CR-004: D30–D32)                                                                                                                                |
+| Pending approvals | UAT of the MVP (US-001 … US-010); PDF export (TC-115); weight & activity (US-011 … US-013)                                                            |
 
 ## Phases
 

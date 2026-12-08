@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.1] — 2026-12-08 (branch `claude/iphone-pdf-export-6eeb0f`; not committed yet)
+## [0.3.1] — 2026-12-08 (merged to `main` and pushed; to upload to Cloudflare; iPhone retest pending)
 
 ### Fixed
 
