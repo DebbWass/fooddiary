@@ -2,15 +2,15 @@
 
 _Last updated: 2026-12-08 (session 4 — CR-003 weight & activity)_
 
-| Item              | Status                                                                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                                                                                                                   |
-| Version           | 0.3.0 (weight & activity, CR-003) on branch `claude/weight-activity-tracking-ec49c2` — not merged, not deployed; live site still 0.2.x at https://fooddiary.my-food-diary.workers.dev |
-| Tasks             | 12 Completed · 7 In Testing (011, 012, 014, 015, 016, 017, 018) — of 18                                                                                                               |
-| Automated tests   | 88 / 88 passing (3 consecutive runs)                                                                                                                                                  |
-| Open defects      | 0 new — BUG-009 (flaky PDF test) and BUG-010 (graph labels in Hebrew) fixed in 0.3.0; BUG-007 open (BL-010)                                                                           |
-| Pending decisions | Commit / merge / release of 0.3.0 (CR-003 approved: D28)                                                                                                                              |
-| Pending approvals | UAT of the MVP (US-001 … US-010); PDF export (TC-115); weight & activity (US-011 … US-013)                                                                                            |
+| Item              | Status                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                                                                                          |
+| Version           | 0.3.0 (weight & activity, CR-003) merged to `main` and pushed (D29) — not deployed yet; live site still 0.2.x at https://fooddiary.my-food-diary.workers.dev |
+| Tasks             | 12 Completed · 7 In Testing (011, 012, 014, 015, 016, 017, 018) — of 18                                                                                      |
+| Automated tests   | 88 / 88 passing (3 consecutive runs)                                                                                                                         |
+| Open defects      | 0 new — BUG-009 (flaky PDF test) and BUG-010 (graph labels in Hebrew) fixed in 0.3.0; BUG-007 open (BL-010)                                                  |
+| Pending decisions | None (CR-003: D28, D29)                                                                                                                                      |
+| Pending approvals | UAT of the MVP (US-001 … US-010); PDF export (TC-115); weight & activity (US-011 … US-013)                                                                   |
 
 ## Phases
 

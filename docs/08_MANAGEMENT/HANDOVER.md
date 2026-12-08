@@ -5,12 +5,12 @@ _Last updated: 2026-12-08, session 4 (CR-003: weight tracking with a graph, phys
 **Session 4:** PO asked for weight tracking and a free-text physical-activity log (with duration and
 distance). Weight conflicted with the written vision ("not a weight-loss app"); the PO decided weight
 is recorded neutrally and asked for a graph (D28, CR-003). Implemented on branch
-`claude/weight-activity-tracking-ec49c2` as v0.3.0 — committed on that branch (PO approved the
-commit), not merged, not deployed. New: `data/activities.ts`, `data/weights.ts`, `utils/weightChart.ts`,
+`claude/weight-activity-tracking-ec49c2` as v0.3.0 — committed, merged to `main` and pushed to
+GitHub (D29); not deployed yet. New: `data/activities.ts`, `data/weights.ts`, `utils/weightChart.ts`,
 `utils/numbers.ts`, `components/{ActivityEditor,ActivityList,WeightEditor,WeightView}.tsx`;
 IndexedDB version 2; backup format version 2. Both trackers are off by default (Settings → "More
 tracking"). Also fixed BUG-009 (flaky PDF test + a tap-before-ready edge case) and BUG-010.
-Next: PO reviews on the dev server / after deploy, approves merge to `main` + push + release.
+Next: `npm run build` and upload `dist/` to Cloudflare; PO tries it on the phone (UAT of US-011 … US-013).
 
 **Session 3:** PO reported that "Create PDF" does not respond on iPhone. Cause: `window.print()` was
 called after awaited IndexedDB/photo loading, so iOS Safari no longer treated it as part of the tap.

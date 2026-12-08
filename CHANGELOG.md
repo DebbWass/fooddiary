@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.0] — 2026-12-08 (branch `claude/weight-activity-tracking-ec49c2`; awaiting PO review)
+## [0.3.0] — 2026-12-08 (merged to `main`; to upload to Cloudflare; awaiting UAT)
 
 ### Added
 
