@@ -122,14 +122,15 @@ Run: `npm test`, `npm run typecheck`, `npm run format:check`, `npm run build`.
 
 ## Results — meal-type colours 2026-12-08 (CR-005, branch `claude/meal-categories-colors-38e9cc`)
 
-| Check                                     | Result                                                                                                                              |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Automated: `npm test`                     | **Passed** — 107 / 107 (8 new in TC-013)                                                                                            |
-| typecheck, format:check, build            | **Passed** — JS 29.98 KB gzip (was about 29 KB): still under the 30 KB target of NFR-005, but very close; no new dependency         |
-| TC-118 dev server, Chromium, light + dark | **Passed** — coloured stripes and tags; palette opens, choice saved, focus returns to the circle; chips coloured; no console errors |
-| TC-118 PDF page drawn in Chromium         | **Passed** — page image extracted from the file: meal names drawn as coloured labels, Hebrew RTL and English LTR                    |
-| On a real phone                           | **Not executed** — needs the PO (UAT)                                                                                               |
-| Screen reader                             | **Not executed** — accessible names checked in the accessibility tree only                                                          |
+| Check                                     | Result                                                                                                                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Automated: `npm test`                     | **Passed** — 107 / 107 (8 new in TC-013)                                                                                                                               |
+| typecheck, format:check, build            | **Passed** — JS 29.98 KB gzip (was about 29 KB): still under the 30 KB target of NFR-005, but very close; no new dependency                                            |
+| TC-118 dev server, Chromium, light + dark | **Passed** — coloured stripes and tags; palette opens, choice saved, focus returns to the circle; chips coloured; no console errors                                    |
+| TC-118 PDF page drawn in Chromium         | **Passed** — page image extracted from the file: meal names drawn as coloured labels, Hebrew RTL and English LTR                                                       |
+| TC-114 live site after upload (Chromium)  | **Passed** — serves `sw.js` with `food-diary-v0.4.0` and the same asset files as the build; CSP present; meal tag and Settings colour circles shown; no console errors |
+| On a real phone                           | **Not executed** — needs the PO (UAT)                                                                                                                                  |
+| Screen reader                             | **Not executed** — accessible names checked in the accessibility tree only                                                                                             |
 
 ## Defects
 
