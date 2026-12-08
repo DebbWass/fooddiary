@@ -16,7 +16,7 @@ import { addDays, startOfDay, toDateInputValue } from '../utils/dates';
 import { pdfFileTitle, resolveDateRange, type PdfRangeMode } from '../utils/pdfExport';
 import type { StringKey } from '../i18n/strings';
 import { Icon } from './Icon';
-import { preparePrintDiary, type PreparedPrint } from './PrintDiary';
+import { createDiaryPdf, deliverPdf } from '../utils/pdfDiary';
 
 const LANGUAGES: { value: Language; labelKey: 'languageHebrew' | 'languageEnglish' }[] = [
   { value: 'he', labelKey: 'languageHebrew' },
@@ -33,11 +33,11 @@ const PDF_MODES: { value: PdfRangeMode; labelKey: StringKey }[] = [
   { value: 'range', labelKey: 'pdfRangeDates' },
 ];
 
-/** The PDF document being prepared (or ready) for the current selection. */
-interface PdfPreparation {
-  promise: Promise<PreparedPrint>;
-  ready: PreparedPrint | null;
-}
+/** The PDF file for the current selection: being created, ready, or failed. */
+type PdfState =
+  | { status: 'preparing' }
+  | { status: 'ready'; itemCount: number; file: File | null }
+  | { status: 'failed' };
 
 /**
  * Language, meal types, optional trackers, backup and PDF export
@@ -67,20 +67,24 @@ export function SettingsView(props: {
   const [pdfError, setPdfError] = useState<string | null>(null);
   /** Bumped after a restore, so the prepared PDF document includes the restored entries. */
   const [pdfDataVersion, setPdfDataVersion] = useState(0);
-  const pdfPreparation = useRef<PdfPreparation | null>(null);
+  const [pdf, setPdf] = useState<PdfState | null>(null);
 
   const pdfRange = pdfMode === 'range' ? resolveDateRange(pdfFrom, pdfTo) : null;
   const withActivities = props.features.activity;
   const withWeights = props.features.weight;
   const pdfKey = !pdfRange ? 'all' : pdfRange.ok ? `${pdfRange.start}-${pdfRange.end}` : null;
 
-  // The document is prepared ahead of time, because iPhone Safari opens the print
-  // dialog only when window.print() runs directly in the tap (BUG-008).
+  // The file is created ahead of time: iPhone opens the share sheet only when it is
+  // requested directly in the tap, with nothing awaited before it (BUG-008, BUG-011).
   useEffect(() => {
-    if (pdfKey === null) return;
+    if (pdfKey === null) {
+      setPdf(null);
+      return;
+    }
     const range = pdfRange?.ok ? { start: pdfRange.start, end: pdfRange.end } : null;
     let cancelled = false;
-    const promise = (async () => {
+    setPdf({ status: 'preparing' });
+    (async () => {
       const entries = range
         ? await getEntriesInRange(range.start, range.end)
         : await getAllEntries();
@@ -97,29 +101,29 @@ export function SettingsView(props: {
               toDateInputValue(addDays(range.end, -1)),
             )
           : await getAllWeights();
-      return preparePrintDiary({
+      const itemCount = entries.length + activities.length + weights.length;
+      if (cancelled) return;
+      if (itemCount === 0) {
+        setPdf({ status: 'ready', itemCount, file: null });
+        return;
+      }
+      const file = await createDiaryPdf({
         entries,
         activities,
         weights,
         mealTypes: props.mealTypes,
         i18n,
         range,
+        now: Date.now(),
         fileTitle: pdfFileTitle(range),
+        isCancelled: () => cancelled,
       });
-    })();
-    const preparation: PdfPreparation = { promise, ready: null };
-    promise.then(
-      (prepared) => {
-        if (cancelled) prepared.dispose();
-        else preparation.ready = prepared;
-      },
-      () => undefined,
-    );
-    pdfPreparation.current = preparation;
+      if (!cancelled) setPdf({ status: 'ready', itemCount, file });
+    })().catch(() => {
+      if (!cancelled) setPdf({ status: 'failed' });
+    });
     return () => {
       cancelled = true;
-      preparation.ready?.dispose();
-      if (pdfPreparation.current === preparation) pdfPreparation.current = null;
     };
     // i18n changes exactly when the language does; pdfRange is derived from pdfKey.
   }, [pdfKey, props.mealTypes, i18n, pdfDataVersion, withActivities, withWeights]);
@@ -173,37 +177,23 @@ export function SettingsView(props: {
       downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), backupFileName('txt'));
     });
 
-  const printPrepared = (prepared: PreparedPrint, all: boolean) => {
-    if (prepared.entryCount === 0) setPdfError(t(all ? 'pdfNoEntriesAll' : 'pdfNoEntries'));
-    else prepared.print();
-  };
-
   const exportPdf = () => {
     setPdfError(null);
     if (pdfRange && !pdfRange.ok) {
       setPdfError(t(pdfRange.error === 'invalidRange' ? 'pdfInvalidRange' : 'pdfMissingDates'));
       return;
     }
-    const preparation = pdfPreparation.current;
-    if (!preparation) return;
-    // Usual case: the document is ready, so print() runs synchronously inside the tap.
-    if (preparation.ready) {
-      printPrepared(preparation.ready, !pdfRange);
+    if (pdf?.status === 'failed') {
+      setPdfError(t('errorGeneric'));
       return;
     }
-    // Tapped before the document was ready (e.g. many photos): wait, then print.
-    // If the document is replaced meanwhile (settings finished loading, a restore), follow it.
-    return run(async () => {
-      let current: PdfPreparation | null = preparation;
-      while (current) {
-        const prepared = await current.promise;
-        if (pdfPreparation.current === current) {
-          printPrepared(prepared, !pdfRange);
-          return;
-        }
-        current = pdfPreparation.current;
-      }
-    });
+    if (pdf?.status !== 'ready') return;
+    if (!pdf.file) {
+      setPdfError(t(pdfRange ? 'pdfNoEntries' : 'pdfNoEntriesAll'));
+      return;
+    }
+    // Synchronous up to navigator.share(), so iPhone treats it as part of the tap.
+    deliverPdf(pdf.file).catch(() => setPdfError(t('errorGeneric')));
   };
 
   const restore = async (event: Event) => {
@@ -458,12 +448,12 @@ export function SettingsView(props: {
         <button
           type="button"
           class="button button-primary"
-          disabled={busy}
+          disabled={busy || pdf?.status === 'preparing'}
           aria-describedby="pdf-hint"
           onClick={exportPdf}
         >
           <Icon name="file" size={18} />
-          {t('pdfExport')}
+          {pdf?.status === 'preparing' ? t('pdfPreparing') : t('pdfExport')}
         </button>
         <p class="form-error" role="status" aria-live="polite">
           {pdfError}

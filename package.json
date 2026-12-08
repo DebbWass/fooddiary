@@ -1,7 +1,7 @@
 {
   "name": "food-diary",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A simple, private, bilingual (Hebrew/English) personal food diary PWA.",
   "type": "module",
   "scripts": {

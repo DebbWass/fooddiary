@@ -1,6 +1,17 @@
 # Handover
 
-_Last updated: 2026-12-08, session 4 (CR-003: weight tracking with a graph, physical activity)._
+_Last updated: 2026-12-08, session 5 (BUG-011 / CR-004: PDF file created in the app)._
+
+**Session 5:** PO sent a video: "Create PDF" still did nothing on iPhone (v0.2.1, app opened from the
+home screen). Cause: iOS ignores `window.print()` in home-screen web apps, so the BUG-008 fix could not
+help there. PO approved creating a real PDF file in the app (D30) by drawing pages as images, with no
+new dependency (D31, ADR-012). New: `utils/pdfWriter.ts`, `utils/pdfLayout.ts`, `utils/pdfRender.ts`,
+`utils/pdfDiary.ts`; removed `components/PrintDiary.tsx` and the print CSS. The file is created when
+Settings opens or the selection changes; the tap opens the share sheet synchronously (phone) or
+downloads (computer). In tests the canvas renderer is mocked globally (`tests/setup.ts`); the blocks
+passed to it are checked instead. Version 0.3.1, on branch `claude/iphone-pdf-export-6eeb0f`, **not
+committed yet**. Next: PO approval to commit, merge and push; build and upload `dist/`; PO retests
+TC-115 on the iPhone from the home-screen app and in Safari.
 
 **Session 4:** PO asked for weight tracking and a free-text physical-activity log (with duration and
 distance). Weight conflicted with the written vision ("not a weight-loss app"); the PO decided weight
@@ -36,7 +47,7 @@ prepares the print document whenever the selection changes (`preparePrintDiary` 
 | Entry UI     | `src/components/{QuickAdd,EntryFields,EntryList,EntryEditor,Dialog}.tsx`                          |
 | Data         | `src/data/{db,entries,settings,activities,weights}.ts`                                            |
 | Localization | `src/i18n/{strings.ts,i18n.tsx}`                                                                  |
-| PDF export   | `src/utils/pdfExport.ts`, `src/components/PrintDiary.tsx`, print CSS                              |
+| PDF export   | `src/utils/pdf{Export,Diary,Layout,Render,Writer}.ts`                                             |
 | Activity     | `src/data/activities.ts`, `src/components/{ActivityEditor,ActivityList}.tsx`                      |
 | Weight       | `src/data/weights.ts`, `src/utils/weightChart.ts`, `src/components/{WeightEditor,WeightView}.tsx` |
 | Utilities    | `src/utils/{dates,meals,text,image,backup}.ts`                                                    |
@@ -45,9 +56,9 @@ prepares the print document whenever the selection changes (`preparePrintDiary` 
 
 ## Pending approvals / decisions
 
-0. BUG-008 fixed in v0.2.1 (D27): upload `dist/` to Cloudflare; PO retests PDF export on the iPhone.
+0. BUG-011 fixed in v0.3.1 (D30, D31): commit/merge/push (PO approval), upload `dist/`; PO retests PDF export on the iPhone (home-screen app and Safari).
    CR-002: design approved (D22–D25), merged, released as v0.2.0.
-   PO to run TC-115 on the live site (real "Save as PDF" on desktop and phone, with a photo).
+   PO to run TC-115 on the live site (save the PDF from the share sheet on the phone, open the download on the computer, with a photo).
 
 1. UAT of the MVP by the Product Owner (try it daily; report anything in Hebrew).
 2. Live at https://fooddiary.my-food-diary.workers.dev (D20, D21). PO to install on the phone from this

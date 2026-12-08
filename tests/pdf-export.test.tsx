@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { App } from '../src/app';
 import { addEntry } from '../src/data/entries';
 import { groupEntriesByDay, pdfFileTitle, resolveDateRange } from '../src/utils/pdfExport';
+import { renderBlocksToPdf } from '../src/utils/pdfRender';
+import { lastPdfText } from './pdf-helpers';
 import { toDateInputValue } from '../src/utils/dates';
 import type { Entry } from '../src/types';
 
@@ -62,9 +64,23 @@ describe('pdf export helpers', () => {
 });
 
 describe('pdf export in settings', () => {
+  const share = vi.fn(async (_data: ShareData) => undefined);
+
+  /** Makes the browser look like a phone that can share files (iPhone Safari). */
+  const pretendPhone = () => {
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+    Object.defineProperty(window, 'matchMedia', {
+      value: (query: string) => ({ matches: query === '(pointer: coarse)' }),
+      configurable: true,
+    });
+  };
+
   afterEach(() => {
     vi.restoreAllMocks();
-    document.querySelectorAll('.print-root').forEach((el) => el.remove());
+    share.mockClear();
+    for (const key of ['share', 'canShare'] as const) Reflect.deleteProperty(navigator, key);
+    Reflect.deleteProperty(window, 'matchMedia');
   });
 
   const openSettings = async () => {
@@ -73,99 +89,114 @@ describe('pdf export in settings', () => {
     await screen.findByText('ייצוא ל-PDF');
   };
 
+  const pdfButton = () => screen.getByText(/יצירת PDF|הקובץ בהכנה/).closest('button')!;
+
   /**
-   * Waits until the print document for the current selection is ready: it contains `text`
-   * and not `absent` (so an older document for another selection does not count).
+   * Waits until the PDF for the current selection is ready: the button is enabled and the
+   * file holds `text` and not `absent` (so a file for an older selection does not count).
    */
-  const waitForPrepared = async (text: string, absent?: string) => {
+  const waitForPdf = async (text?: string, absent?: string) => {
     await waitFor(() => {
-      const roots = document.querySelectorAll('.print-root');
-      expect(roots.length).toBe(1);
-      expect(roots[0]!.textContent).toContain(text);
-      if (absent) expect(roots[0]!.textContent).not.toContain(absent);
+      if (text) expect(lastPdfText()).toContain(text);
+      if (absent) expect(lastPdfText()).not.toContain(absent);
+      expect(pdfButton().disabled).toBe(false);
+      expect(pdfButton().textContent).toContain('יצירת PDF');
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
   };
 
   it('shows a message when there is nothing to export', async () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    pretendPhone();
     await openSettings();
-    fireEvent.click(screen.getByText('יצירת PDF'));
+    await waitForPdf();
+    fireEvent.click(pdfButton());
     expect(await screen.findByText('עדיין אין רשומות לייצוא.')).toBeTruthy();
-    expect(print).not.toHaveBeenCalled();
+    expect(share).not.toHaveBeenCalled();
+    expect(renderBlocksToPdf).not.toHaveBeenCalled();
   });
 
-  it('prints all entries within the tap itself (iPhone Safari), then cleans up', async () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+  it('opens the share sheet within the tap itself on a phone (BUG-011)', async () => {
+    pretendPhone();
     await addEntry({ text: 'שקשוקה', eatenAt: at(2026, 11, 3, 9), hungerBefore: 4 });
     await addEntry({ text: 'Pasta', eatenAt: at(2026, 12, 5, 19), note: 'עם חברים' });
     await openSettings();
-    await waitForPrepared('Pasta');
-    fireEvent.click(screen.getByText('יצירת PDF'));
+    await waitForPdf('Pasta');
+    fireEvent.click(pdfButton());
 
-    // Synchronous: nothing may be awaited between the tap and window.print() (BUG-008).
-    expect(print).toHaveBeenCalledTimes(1);
-    const root = document.querySelector('.print-root')!;
-    expect(root.getAttribute('dir')).toBe('rtl');
-    expect(root.textContent).toContain('שקשוקה');
-    expect(root.textContent).toContain('Pasta');
-    expect(root.textContent).toContain('רעב לפני: 4/5');
-    expect(root.textContent).toContain('עם חברים');
-    expect(root.textContent).toContain('2 רשומות');
-    expect(document.title).toMatch(/^food-diary-all-\d{4}-\d{2}-\d{2}$/);
+    // Synchronous: nothing may be awaited between the tap and navigator.share().
+    expect(share).toHaveBeenCalledTimes(1);
+    const file = share.mock.calls[0]![0].files![0]!;
+    expect(file.name).toMatch(/^food-diary-all-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(file.type).toBe('application/pdf');
 
-    window.dispatchEvent(new Event('afterprint'));
-    expect(document.title).not.toMatch(/^food-diary/);
-
-    // Leaving the settings screen removes the print document.
-    fireEvent.click(screen.getByLabelText('חזרה ליומן'));
-    await waitFor(() => expect(document.querySelector('.print-root')).toBeNull());
+    const text = lastPdfText();
+    expect(text).toContain('שקשוקה');
+    expect(text).toContain('רעב לפני: 4/5');
+    expect(text).toContain('הערה / תחושה: עם חברים');
+    expect(text).toContain('2 רשומות');
+    expect(vi.mocked(renderBlocksToPdf).mock.calls.at(-1)![1].dir).toBe('rtl');
   });
 
-  it('still prints when tapped before the document is ready', async () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    await addEntry({ text: 'early', eatenAt: at(2026, 12, 5, 19) });
+  it('downloads the file on a computer', async () => {
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:pdf');
+    Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: () => undefined, configurable: true });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    await addEntry({ text: 'Toast', eatenAt: at(2026, 12, 5, 8) });
     await openSettings();
-    fireEvent.click(screen.getByText('יצירת PDF'));
-    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
-    await waitForPrepared('early');
-    window.dispatchEvent(new Event('afterprint'));
+    await waitForPdf('Toast');
+    fireEvent.click(pdfButton());
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    const file = createObjectURL.mock.calls[0]![0] as File;
+    expect(file.name).toMatch(/\.pdf$/);
+    Reflect.deleteProperty(URL, 'createObjectURL');
+    Reflect.deleteProperty(URL, 'revokeObjectURL');
+  });
+
+  it('disables the button while the file is being created', async () => {
+    let finish: (blob: Blob) => void = () => undefined;
+    vi.mocked(renderBlocksToPdf).mockImplementationOnce(
+      () => new Promise<Blob>((resolve) => (finish = resolve)),
+    );
+    await addEntry({ text: 'slow', eatenAt: at(2026, 12, 5, 19) });
+    await openSettings();
+    await waitFor(() => expect(renderBlocksToPdf).toHaveBeenCalled());
+    expect(pdfButton().disabled).toBe(true);
+    expect(pdfButton().textContent).toContain('הקובץ בהכנה…');
+    finish(new Blob(['%PDF-1.4']));
+    await waitForPdf('slow');
   });
 
   it('exports only the chosen date range', async () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    pretendPhone();
     await addEntry({ text: 'inside', eatenAt: at(2026, 12, 2, 13) });
     await addEntry({ text: 'outside', eatenAt: at(2026, 12, 9, 13) });
     await openSettings();
     fireEvent.click(screen.getByText('טווח תאריכים'));
     fireEvent.input(screen.getByLabelText('מתאריך'), { target: { value: '2026-12-01' } });
     fireEvent.input(screen.getByLabelText('עד תאריך'), { target: { value: '2026-12-08' } });
-    await waitForPrepared('inside', 'outside');
-    fireEvent.click(screen.getByText('יצירת PDF'));
-
-    expect(print).toHaveBeenCalledTimes(1);
-    const root = document.querySelector('.print-root')!;
-    expect(root.textContent).toContain('inside');
-    expect(root.textContent).not.toContain('outside');
-    expect(root.textContent).toContain('רשומה אחת');
-    expect(document.title).toBe('food-diary-2026-12-01-to-2026-12-08');
-    window.dispatchEvent(new Event('afterprint'));
+    await waitForPdf('inside', 'outside');
+    expect(lastPdfText()).toContain('רשומה אחת');
+    fireEvent.click(pdfButton());
+    expect(share.mock.calls[0]![0].files![0]!.name).toBe('food-diary-2026-12-01-to-2026-12-08.pdf');
   });
 
   it('validates the date range', async () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    pretendPhone();
     await openSettings();
     fireEvent.click(screen.getByText('טווח תאריכים'));
     const from = screen.getByLabelText('מתאריך') as HTMLInputElement;
     expect(from.value).toBe(toDateInputValue(Date.now() - 6 * 86_400_000));
     fireEvent.input(from, { target: { value: '2026-12-10' } });
     fireEvent.input(screen.getByLabelText('עד תאריך'), { target: { value: '2026-12-01' } });
-    fireEvent.click(screen.getByText('יצירת PDF'));
+    fireEvent.click(pdfButton());
     expect(await screen.findByText('תאריך ההתחלה מאוחר מתאריך הסיום.')).toBeTruthy();
 
     fireEvent.input(screen.getByLabelText('עד תאריך'), { target: { value: '2026-12-20' } });
-    fireEvent.click(screen.getByText('יצירת PDF'));
+    await waitForPdf();
+    fireEvent.click(pdfButton());
     expect(await screen.findByText('אין רשומות בטווח התאריכים הזה.')).toBeTruthy();
-    expect(print).not.toHaveBeenCalled();
+    expect(share).not.toHaveBeenCalled();
   });
 });

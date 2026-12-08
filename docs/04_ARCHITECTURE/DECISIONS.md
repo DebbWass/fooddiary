@@ -62,7 +62,7 @@ Only documents that carry real content are created; several suggested files are 
 TypeScript strict mode (with `noUncheckedIndexedAccess`) catches most issues ESLint would.
 Prettier keeps formatting consistent. ESLint can be added later if the codebase grows.
 
-## ADR-010 — PDF export through the print dialog (CR-002, approved D22)
+## ADR-010 — PDF export through the print dialog (CR-002, approved D22) — superseded by ADR-012
 
 - **Context:** The PO asked to export the diary to PDF. Generating a PDF in JavaScript needs a library
   plus an embedded Hebrew font and bidi handling (hundreds of KB, new runtime dependency).
@@ -80,3 +80,16 @@ Prettier keeps formatting consistent. ESLint can be added later if the codebase 
   drawn left to right in both languages; its date labels keep the language's text direction.
 - **Consequences:** No chart library and no new dependency (the runtime stays `preact` only).
   Backup format version 2; version 1 files still restore.
+
+## ADR-012 — PDF file drawn in the app (CR-004, BUG-011, approved D30, D31)
+
+- **Context:** On iPhone, a web app opened from the home screen ignores `window.print()` (a long-standing
+  iOS limitation), so ADR-010 did not work there (BUG-011, seen in the PO's video on v0.2.1).
+- **Decision:** The app lays the diary out on A4 pages (`utils/pdfLayout.ts`: line wrapping, page
+  breaks, headings kept with the next entry), draws each page on a canvas with the browser's own text
+  engine (`utils/pdfRender.ts`), and packs the JPEG pages into a PDF file (`utils/pdfWriter.ts`,
+  hand-written, about 100 lines). The content comes from `utils/pdfDiary.ts`. The file is created
+  ahead of time; the tap calls `navigator.share()` synchronously (phones) or downloads it.
+- **Consequences:** No dependency and no embedded font; Hebrew, English, mixed lines and emoji look as
+  in the app; works in the home-screen app. Text in the PDF cannot be selected or searched; about
+  100–300 KB per page. The "Create PDF" button is disabled for the moment the file is being created.

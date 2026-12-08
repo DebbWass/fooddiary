@@ -117,13 +117,15 @@ const en = {
 
   // PDF export
   pdfTitle: 'Export to PDF',
-  pdfHint: 'A print window will open. To save a file, choose the Save as PDF option.',
+  pdfHint:
+    'A PDF file is created on this device. On a phone, the share sheet opens so you can save the file or send it.',
   pdfRangeLabel: 'Which entries',
   pdfRangeAll: 'All entries',
   pdfRangeDates: 'Date range',
   pdfFrom: 'From',
   pdfTo: 'To',
   pdfExport: 'Create PDF',
+  pdfPreparing: 'Preparing the file…',
   pdfNoEntries: 'There are no entries in this date range.',
   pdfNoEntriesAll: 'There are no entries to export yet.',
   pdfMissingDates: 'Please choose both dates.',
@@ -288,13 +290,15 @@ const he: Strings = {
   errorInvalidWeight: 'המשקל צריך להיות בין 1 ל-500 ק״ג.',
 
   pdfTitle: 'ייצוא ל-PDF',
-  pdfHint: 'ייפתח חלון הדפסה. כדי לשמור קובץ, יש לבחור באפשרות שמירה כ-PDF.',
+  pdfHint:
+    'קובץ ה-PDF נוצר במכשיר. בטלפון ייפתח חלון שיתוף, ומשם אפשר לשמור את הקובץ או לשלוח אותו.',
   pdfRangeLabel: 'אילו רשומות',
   pdfRangeAll: 'כל הרשומות',
   pdfRangeDates: 'טווח תאריכים',
   pdfFrom: 'מתאריך',
   pdfTo: 'עד תאריך',
   pdfExport: 'יצירת PDF',
+  pdfPreparing: 'הקובץ בהכנה…',
   pdfNoEntries: 'אין רשומות בטווח התאריכים הזה.',
   pdfNoEntriesAll: 'עדיין אין רשומות לייצוא.',
   pdfMissingDates: 'יש לבחור את שני התאריכים.',

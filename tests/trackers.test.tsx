@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { App } from '../src/app';
 import { addActivity, getAllActivities } from '../src/data/activities';
 import { getAllWeights, saveWeight } from '../src/data/weights';
 import { getFeatures, setFeatures } from '../src/data/settings';
 import { toDateInputValue } from '../src/utils/dates';
+import { lastPdfText } from './pdf-helpers';
 
 const today = () => toDateInputValue(Date.now());
 
@@ -141,23 +142,14 @@ describe('optional trackers (CR-003)', () => {
 
 describe('PDF export with trackers', () => {
   it('includes the weight and activities of each day when switched on', async () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     await addActivity({ text: 'Bike ride', doneAt: Date.now(), distanceKm: 12 });
     await saveWeight({ date: today(), kg: 70 });
     await renderWithTrackers();
     fireEvent.click(screen.getByLabelText('הגדרות'));
-    await waitFor(() => {
-      const root = document.querySelector('.print-root');
-      expect(root?.textContent).toContain('Bike ride');
-    });
-    fireEvent.click(screen.getByText('יצירת PDF'));
-    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
-    const root = document.querySelector('.print-root')!;
-    expect(root.textContent).toContain('משקל: 70.0 ק״ג');
-    expect(root.textContent).toContain('12 ק״מ');
-    expect(root.textContent).toContain('2 רשומות');
-    window.dispatchEvent(new Event('afterprint'));
-    print.mockRestore();
-    document.querySelectorAll('.print-root').forEach((el) => el.remove());
+    await waitFor(() => expect(lastPdfText()).toContain('Bike ride'));
+    const text = lastPdfText();
+    expect(text).toContain('משקל: 70.0 ק״ג');
+    expect(text).toContain('12 ק״מ');
+    expect(text).toContain('2 רשומות');
   });
 });

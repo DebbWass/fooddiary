@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.1] — 2026-12-08 (branch `claude/iphone-pdf-export-6eeb0f`; not committed yet)
+
+### Fixed
+
+- BUG-011 (CR-004): "Create PDF" did nothing in the home-screen app on iPhone, because iOS ignores
+  the print dialog there. The app now creates the PDF file itself (pages drawn with the browser's own
+  text engine, no new dependency) and opens the share sheet on a phone, or downloads the file on a
+  computer. The button shows "Preparing the file…" while the file is being created
+- 11 automated tests (99 in total)
+
+### Removed
+
+- The print-only document and print CSS (replaced by the PDF file)
+
 ## [0.3.0] — 2026-12-08 (merged to `main`; to upload to Cloudflare; awaiting UAT)
 
 ### Added
