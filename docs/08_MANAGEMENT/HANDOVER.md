@@ -10,7 +10,8 @@ colour. New: `utils/mealColors.ts`, `MealType.color` (optional key), `MealTag` i
 `[data-meal-color]` rules in `app.css` (light + dark), a `box` draw op in `pdfLayout.ts`/`pdfRender.ts`,
 `tests/meal-colors.test.tsx` (Vitest now loads `app.css` as text for it, see `vite.config.ts`). ADR-013.
 Version 0.4.0, committed on branch `claude/meal-categories-colors-38e9cc`, merged to `main` and pushed
-(D36); not deployed yet. Next: `npm run build`, upload `dist/` to Cloudflare; PO tries the colours (TC-118).
+(D36). PO uploaded `dist/` to Cloudflare (D37); live site checked: serves 0.4.0. Next: PO tries the
+colours (TC-118) and retests the PDF on the iPhone (TC-115).
 Note: the JS bundle is 29.98 KB gzip, right at NFR-005's 30 KB limit (RSK-05).
 
 **Session 5:** PO sent a video: "Create PDF" still did nothing on iPhone (v0.2.1, app opened from the
@@ -68,7 +69,7 @@ prepares the print document whenever the selection changes (`preparePrintDiary` 
 
 ## Pending approvals / decisions
 
-0. CR-005 (v0.4.0, merged and pushed, D36): upload `dist/` to Cloudflare; PO runs TC-118 on the phone.
+0. CR-005 (v0.4.0, live since 2026-12-08, D37): PO runs TC-118 on the phone; open the app twice online.
    BUG-011 fixed in v0.3.1 (D30–D32, merged and pushed): upload `dist/` to Cloudflare; PO retests PDF export on the iPhone (home-screen app and Safari).
    CR-002: design approved (D22–D25), merged, released as v0.2.0.
    PO to run TC-115 on the live site (save the PDF from the share sheet on the phone, open the download on the computer, with a photo).

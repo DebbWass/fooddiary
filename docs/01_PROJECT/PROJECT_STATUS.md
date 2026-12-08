@@ -2,15 +2,15 @@
 
 _Last updated: 2026-12-08 (session 6 — CR-005, meal-type colours)_
 
-| Item              | Status                                                                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                                                                                        |
-| Version           | 0.4.0 (CR-005 meal-type colours) merged to `main` and pushed (D36) — not deployed yet; live site runs 0.3.0 at https://fooddiary.my-food-diary.workers.dev |
-| Tasks             | 12 Completed · 8 In Testing (011, 012, 014, 015, 016, 017, 018, 019) — of 19                                                                               |
-| Automated tests   | 107 / 107 passing                                                                                                                                          |
-| Open defects      | BUG-011 (PDF in the iPhone home-screen app) fixed in 0.3.1, pending iPhone retest; BUG-007 open (BL-010)                                                   |
-| Pending decisions | None (CR-005: D33–D36)                                                                                                                                     |
-| Pending approvals | UAT of the MVP (US-001 … US-010); PDF export (TC-115); weight & activity (US-011 … US-013); meal colours (US-014, TC-118)                                  |
+| Item              | Status                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Current phase     | Phase 7/8 — MVP implemented, developer QA done; **awaiting PO UAT**                                                                        |
+| Version           | 0.4.0 (CR-005 meal-type colours, with the BUG-011 fix of 0.3.1) live at https://fooddiary.my-food-diary.workers.dev since 2026-12-08 (D37) |
+| Tasks             | 12 Completed · 8 In Testing (011, 012, 014, 015, 016, 017, 018, 019) — of 19                                                               |
+| Automated tests   | 107 / 107 passing                                                                                                                          |
+| Open defects      | BUG-011 (PDF in the iPhone home-screen app) fixed in 0.3.1, pending iPhone retest; BUG-007 open (BL-010)                                   |
+| Pending decisions | None (CR-005: D33–D37)                                                                                                                     |
+| Pending approvals | UAT of the MVP (US-001 … US-010); PDF export (TC-115); weight & activity (US-011 … US-013); meal colours (US-014, TC-118)                  |
 
 ## Phases
 

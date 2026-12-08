@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.4.0] — 2026-12-08 (merged to `main` and pushed; to upload to Cloudflare; awaiting UAT)
+## [0.4.0] — 2026-12-08 (deployed to https://fooddiary.my-food-diary.workers.dev on 2026-12-08, D37; awaiting UAT)
 
 ### Added
 
@@ -12,7 +12,7 @@
 - Colours are kept in the backup (format unchanged; older backups restore with the default colours)
 - 8 automated tests (107 in total)
 
-## [0.3.1] — 2026-12-08 (merged to `main` and pushed; to upload to Cloudflare; iPhone retest pending)
+## [0.3.1] — 2026-12-08 (deployed together with 0.4.0; iPhone retest pending)
 
 ### Fixed
 
