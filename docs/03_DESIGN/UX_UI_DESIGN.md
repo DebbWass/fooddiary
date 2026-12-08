@@ -45,7 +45,30 @@ The entry editor is a modal dialog opened by tapping an entry (from Day, Calenda
 └─────────────────────────────┘
 ```
 
-Empty day: a gentle message ("Nothing recorded for this day yet").
+Empty day: a gentle message ("Nothing recorded for this day yet"), shown only when the day has no
+meals, activities or weight.
+
+When switched on in Settings (CR-003), below the meals:
+
+```
+│ 🏃 Physical activity   + Add activity │
+│ ┌─────────────────────────┐ │
+│ │ 07:30  45 min · 6.5 km  │ │  activity card (tap → activity dialog)
+│ │ Run in the park         │ │
+│ └─────────────────────────┘ │
+│ ⚖ Weight          📈 Weight graph │
+│ ┌─────────────────────────┐ │
+│ │ 62.4 kg   note          │ │  or "+ Add weight" when none (tap → weight dialog)
+│ └─────────────────────────┘ │
+```
+
+### Weight graph (CR-003)
+
+Reached from "Weight graph" on the day screen (header shows a back arrow). Period buttons
+(Month · 3 months · Year · All; default 3 months) and "Add weight". A plain line graph in the accent
+colour with three horizontal guide lines (kg values) and the first/last date. Below it, the records,
+newest first (date, kg, note); tapping one opens the weight dialog. No goals, BMI, trend arrows,
+differences or judging colours (NFR-008).
 
 ### Calendar
 
@@ -62,13 +85,20 @@ case-insensitive and ignores Hebrew niqqud.
 
 1. Language: עברית / English.
 2. Meal types: list with rename (inline text field) and delete; "Add meal type" field.
-3. Backup & data: "Download backup", "Restore from backup" (file picker), "Export as text".
-4. Privacy note: "Your diary is stored only on this device."
+3. More tracking: switches for "Physical activity" and "Weight" (off by default; off hides, never deletes).
+4. Backup & data: "Download backup", "Restore from backup" (file picker), "Export as text".
+5. Privacy note: "Your diary is stored only on this device."
 
 ### Entry editor (dialog)
 
 Fields: text (required), date, time, meal type chips (with "none"), hunger before, fullness after,
 note, photo (add / replace / remove). Buttons: Save, Cancel, Delete (with confirmation dialog).
+
+### Activity dialog / weight dialog (CR-003)
+
+Activity: "What did you do?" (free text, required), date, time, duration in minutes and distance in km
+(both marked "Optional"; comma or dot accepted). Weight: kg (required), date, hint "One weight per day.
+Saving again replaces it.", optional note. Both: Save, Cancel, and Delete with confirmation when editing.
 
 ## 4. Visual design
 

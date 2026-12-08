@@ -62,7 +62,8 @@ scripts/generate-icons.mjs  generates PNG app icons (no dependencies)
 
 ## 4. Data model
 
-IndexedDB database `food-diary`, version 1.
+IndexedDB database `food-diary`, version 2 (version 2 added the `activities` and `weights` stores, CR-003;
+the upgrade only creates missing stores, so existing entries and settings are kept).
 
 **Store `entries`** (keyPath `id`, index `eatenAt`)
 
@@ -82,11 +83,36 @@ IndexedDB database `food-diary`, version 1.
 **Store `settings`** (keyPath `key`): `{ key: 'language', value: 'he' | 'en' }`,
 `{ key: 'mealTypes', value: MealType[] }` where `MealType = { id, defaultKey?, name? }`.
 A default meal type (`defaultKey` set, no `name`) is displayed with its translated name.
+`{ key: 'features', value: { activity: boolean, weight: boolean } }` — optional trackers, off by default.
+
+**Store `activities`** (keyPath `id`, index `doneAt`) — FR-010
+
+| Field         | Type                | Notes                                      |
+| ------------- | ------------------- | ------------------------------------------ |
+| `id`          | string (UUID)       |                                            |
+| `text`        | string              | free text, required, trimmed, ≤ 2000 chars |
+| `doneAt`      | number              | epoch milliseconds                         |
+| `durationMin` | number \| undefined | whole minutes, 1–1440                      |
+| `distanceKm`  | number \| undefined | > 0 and ≤ 1000, two decimals               |
+| `createdAt`   | number              | epoch ms                                   |
+| `updatedAt`   | number              | epoch ms                                   |
+
+**Store `weights`** (keyPath `date`) — FR-011. One record per local day.
+
+| Field       | Type                | Notes                                 |
+| ----------- | ------------------- | ------------------------------------- |
+| `date`      | string              | local date `YYYY-MM-DD`; also the key |
+| `kg`        | number              | one decimal, 1–500                    |
+| `note`      | string \| undefined | ≤ 2000 chars                          |
+| `createdAt` | number              | epoch ms                              |
+| `updatedAt` | number              | epoch ms                              |
 
 **Backup file** (`food-diary-backup-YYYY-MM-DD.json`):
-`{ app: 'food-diary', version: 1, exportedAt, settings: { language, mealTypes }, entries: [ …entry, photo as data URL ] }`.
-Restore validates every field, then upserts entries by `id` and replaces meal types with the union
-of existing and imported ones. Nothing is deleted.
+`{ app: 'food-diary', version: 2, exportedAt, settings: { mealTypes, features }, entries: [ …entry, photo as data URL ], activities: [...], weights: [...] }`.
+The backup always contains all activities and weights, also when a tracker is switched off.
+Restore reads versions 1 and 2, validates every field, then upserts entries and activities by `id`,
+weights by `date`, replaces meal types with the union of existing and imported ones, and switches on
+a tracker that was on in the backup (never off). Nothing is deleted.
 
 ## 5. Security and privacy
 

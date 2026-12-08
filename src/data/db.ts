@@ -4,9 +4,12 @@
  */
 
 export const DB_NAME = 'food-diary';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 export const ENTRIES_STORE = 'entries';
 export const SETTINGS_STORE = 'settings';
+/** Added in version 2 (CR-003). */
+export const ACTIVITIES_STORE = 'activities';
+export const WEIGHTS_STORE = 'weights';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -22,6 +25,13 @@ export function openDb(): Promise<IDBDatabase> {
         }
         if (!db.objectStoreNames.contains(SETTINGS_STORE)) {
           db.createObjectStore(SETTINGS_STORE, { keyPath: 'key' });
+        }
+        if (!db.objectStoreNames.contains(ACTIVITIES_STORE)) {
+          const activities = db.createObjectStore(ACTIVITIES_STORE, { keyPath: 'id' });
+          activities.createIndex('doneAt', 'doneAt');
+        }
+        if (!db.objectStoreNames.contains(WEIGHTS_STORE)) {
+          db.createObjectStore(WEIGHTS_STORE, { keyPath: 'date' });
         }
       };
       request.onsuccess = () => {

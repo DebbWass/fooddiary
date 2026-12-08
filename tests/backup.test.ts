@@ -10,7 +10,7 @@ import {
 } from '../src/utils/backup';
 import { createI18n } from '../src/i18n/i18n';
 import { defaultMealTypes } from '../src/data/settings';
-import type { Entry } from '../src/types';
+import type { Activity, Entry, WeightRecord } from '../src/types';
 
 const base: Entry = {
   id: 'a',
@@ -104,6 +104,107 @@ describe('backup', () => {
     expect(text).toContain('13:05 · ארוחת צהריים — סלט עם tuna');
     expect(text).toContain('רעב לפני: 3/5 · שובע אחרי: 4/5');
     expect(text).toContain('הערה: טעים');
+  });
+
+  it('round-trips activities, weights and tracker switches (version 2)', async () => {
+    const activities: Activity[] = [
+      {
+        id: 'r',
+        text: 'ריצה',
+        doneAt: 10,
+        durationMin: 30,
+        distanceKm: 5.5,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      { id: 'y', text: 'Yoga', doneAt: 20, createdAt: 1, updatedAt: 1 },
+    ];
+    const weights: WeightRecord[] = [
+      { date: '2026-12-06', kg: 62.4, note: 'בוקר', createdAt: 1, updatedAt: 2 },
+    ];
+    const file = await createBackup([base], defaultMealTypes(), {
+      activities,
+      weights,
+      features: { activity: true, weight: false },
+    });
+    expect(file.version).toBe(2);
+    const parsed = parseBackup(JSON.stringify(file));
+    expect(parsed.activities).toEqual(activities);
+    expect(parsed.weights).toEqual(weights);
+    expect(parsed.features).toEqual({ activity: true });
+  });
+
+  it('still restores a version 1 backup (no activities or weights)', () => {
+    const parsed = parseBackup(
+      JSON.stringify({
+        app: 'food-diary',
+        version: 1,
+        settings: { mealTypes: [] },
+        entries: [base],
+      }),
+    );
+    expect(parsed.entries).toEqual([base]);
+    expect(parsed.activities).toEqual([]);
+    expect(parsed.weights).toEqual([]);
+    expect(parsed.features).toEqual({});
+  });
+
+  it.each([
+    [
+      'activity without text',
+      { activities: [{ id: 'a', text: ' ', doneAt: 1, createdAt: 1, updatedAt: 1 }] },
+    ],
+    [
+      'negative distance',
+      {
+        activities: [{ id: 'a', text: 'x', doneAt: 1, distanceKm: -2, createdAt: 1, updatedAt: 1 }],
+      },
+    ],
+    ['activities not a list', { activities: 'x' }],
+    [
+      'weight out of range',
+      { weights: [{ date: '2026-12-06', kg: 900, createdAt: 1, updatedAt: 1 }] },
+    ],
+    [
+      'weight with a bad date',
+      { weights: [{ date: 'yesterday', kg: 60, createdAt: 1, updatedAt: 1 }] },
+    ],
+  ])('rejects invalid version 2 data: %s', (_name, extra) => {
+    const json = JSON.stringify({ app: 'food-diary', version: 2, entries: [], ...extra });
+    expect(() => parseBackup(json)).toThrow(BackupFormatError);
+  });
+
+  it('adds weight and activities to the text export, in time order', () => {
+    const text = buildTextExport([base], defaultMealTypes(), createI18n('he'), {
+      activities: [
+        {
+          id: 'r',
+          text: 'ריצה בפארק',
+          doneAt: new Date(2026, 11, 6, 7, 30).getTime(),
+          durationMin: 45,
+          distanceKm: 6,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+        {
+          id: 'w',
+          text: 'Walk',
+          doneAt: new Date(2026, 11, 7, 18).getTime(),
+          createdAt: 1,
+          updatedAt: 1,
+        },
+      ],
+      weights: [{ date: '2026-12-06', kg: 62, createdAt: 1, updatedAt: 1 }],
+    });
+    expect(text).toContain(
+      [
+        '== יום ראשון, 6 בדצמבר 2026 ==',
+        'משקל: 62.0 ק״ג',
+        '07:30 · פעילות: ריצה בפארק (45 דק׳ · 6 ק״מ)',
+        '13:05 · ארוחת צהריים — סלט עם tuna',
+      ].join('\n'),
+    );
+    expect(text).toContain('== יום שני, 7 בדצמבר 2026 ==\n18:00 · פעילות: Walk');
   });
 
   it('names files with the date', () => {

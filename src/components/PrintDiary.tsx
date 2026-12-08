@@ -1,14 +1,20 @@
 import { render } from 'preact';
-import type { Entry, MealType } from '../types';
+import type { Activity, Entry, MealType, WeightRecord } from '../types';
 import type { I18n } from '../i18n/i18n';
 import { addDays } from '../utils/dates';
-import { groupEntriesByDay } from '../utils/pdfExport';
+import { dayItems, groupEntriesByDay } from '../utils/pdfExport';
+import { activityDetails } from './ActivityList';
 
 const PRINT_ROOT_CLASS = 'print-root';
 
-/** Printable diary: grouped by day, oldest first. Only visible when printing (see app.css). */
+/**
+ * Printable diary: grouped by day, oldest first; with activities and weights when given.
+ * Only visible when printing (see app.css).
+ */
 export function PrintDiary(props: {
   entries: Entry[];
+  activities: Activity[];
+  weights: WeightRecord[];
   mealTypes: MealType[];
   i18n: I18n;
   /** Selected range, or null for "all entries". */
@@ -19,7 +25,8 @@ export function PrintDiary(props: {
   const { i18n, entries } = props;
   const { t } = i18n;
   const mealById = new Map(props.mealTypes.map((m) => [m.id, i18n.mealTypeName(m)]));
-  const groups = groupEntriesByDay(entries);
+  const groups = groupEntriesByDay(entries, props.activities, props.weights);
+  const count = entries.length + props.activities.length + props.weights.length;
   const first = props.range?.start ?? groups[0]?.day ?? props.now;
   const last = props.range ? addDays(props.range.end, -1) : (groups.at(-1)?.day ?? props.now);
   const rangeText =
@@ -33,7 +40,7 @@ export function PrintDiary(props: {
         <h1>{t('appTitle')}</h1>
         <p>{rangeText}</p>
         <p class="print-muted">
-          {entries.length === 1 ? t('pdfEntryOne') : t('pdfEntryCount', { count: entries.length })}
+          {count === 1 ? t('pdfEntryOne') : t('pdfEntryCount', { count })}
           {' · '}
           {t('pdfCreatedOn', { date: i18n.formatFullDate(props.now) })}
         </p>
@@ -42,7 +49,37 @@ export function PrintDiary(props: {
       {groups.map((group) => (
         <section key={group.day} class="print-day">
           <h2>{i18n.formatFullDate(group.day)}</h2>
-          {group.entries.map((entry) => {
+          {group.weight && (
+            <p class="print-weight">
+              {t('exportWeight', { kg: i18n.formatKg(group.weight.kg) })}
+              {group.weight.note && (
+                <>
+                  {' · '}
+                  <span dir="auto">{group.weight.note}</span>
+                </>
+              )}
+            </p>
+          )}
+          {dayItems(group).map((item) => {
+            if (item.kind === 'activity') {
+              const { activity } = item;
+              const details = activityDetails(activity, i18n);
+              return (
+                <article key={activity.id} class="print-entry">
+                  <div class="print-entry-main">
+                    <p class="print-entry-head">
+                      <span class="print-time">{i18n.formatTime(activity.doneAt)}</span>
+                      <span class="print-meal">{t('activityTitle')}</span>
+                    </p>
+                    <p class="print-text" dir="auto">
+                      {activity.text}
+                    </p>
+                    {details && <p class="print-muted">{details}</p>}
+                  </div>
+                </article>
+              );
+            }
+            const { entry } = item;
             const meal = entry.mealTypeId ? mealById.get(entry.mealTypeId) : undefined;
             const photoUrl = props.photoUrls.get(entry.id);
             const scales: string[] = [];
@@ -109,6 +146,8 @@ export interface PreparedPrint {
  */
 export async function preparePrintDiary(options: {
   entries: Entry[];
+  activities?: Activity[];
+  weights?: WeightRecord[];
   mealTypes: MealType[];
   i18n: I18n;
   range: { start: number; end: number } | null;
@@ -123,9 +162,13 @@ export async function preparePrintDiary(options: {
   root.lang = options.i18n.language;
   root.dir = options.i18n.dir;
   document.body.appendChild(root);
+  const activities = options.activities ?? [];
+  const weights = options.weights ?? [];
   render(
     <PrintDiary
       entries={options.entries}
+      activities={activities}
+      weights={weights}
       mealTypes={options.mealTypes}
       i18n={options.i18n}
       range={options.range}
@@ -146,7 +189,7 @@ export async function preparePrintDiary(options: {
   await imagesLoaded(root);
 
   return {
-    entryCount: options.entries.length,
+    entryCount: options.entries.length + activities.length + weights.length,
     print: () => {
       if (disposed) return;
       if (previousTitle === null) previousTitle = document.title;

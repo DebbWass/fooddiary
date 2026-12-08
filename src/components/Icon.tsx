@@ -21,6 +21,13 @@ const PATHS = {
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   upload: 'M12 20V9M7 14l5-5 5 5M5 4h14',
   text: 'M6 5h12M6 10h12M6 15h8M6 20h5',
+  /** A walking figure (physical activity). */
+  activity: 'M13 4.5a1.5 1.5 0 1 1 0 .01M9 21l3-6 3 3v3M7 12l3-3 4 1 2 3h3M12 15l-1-6',
+  /** A simple bathroom scale. */
+  scale:
+    'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 9a4 4 0 0 1 8 0M12 9l1.5-2',
+  /** Line chart. */
+  chart: 'M4 4v16h16M7 15l4-4 3 3 5-6',
   file: 'M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 12h6M9 16h6',
 } as const;
 

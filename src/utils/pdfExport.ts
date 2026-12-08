@@ -1,4 +1,4 @@
-import type { Entry } from '../types';
+import type { Activity, Entry, WeightRecord } from '../types';
 import { addDays, fromDateAndTime, startOfDay, toDateInputValue } from './dates';
 
 /** Which entries go into the PDF export (FR-009). */
@@ -24,19 +24,61 @@ export interface DayGroup {
   /** Local midnight of the day. */
   day: number;
   entries: Entry[];
+  /** Physical activities of the day (FR-010). */
+  activities: Activity[];
+  /** The day's weight, if recorded (FR-011). */
+  weight?: WeightRecord;
 }
 
-/** Groups entries by local day, oldest day and oldest entry first. */
-export function groupEntriesByDay(entries: Entry[]): DayGroup[] {
-  const sorted = [...entries].sort((a, b) => a.eatenAt - b.eatenAt || a.createdAt - b.createdAt);
-  const groups: DayGroup[] = [];
-  for (const entry of sorted) {
-    const day = startOfDay(entry.eatenAt);
-    const last = groups[groups.length - 1];
-    if (last && last.day === day) last.entries.push(entry);
-    else groups.push({ day, entries: [entry] });
+/**
+ * Groups entries, and optionally activities and weights, by local day:
+ * oldest day first, and oldest item first inside a day.
+ */
+export function groupEntriesByDay(
+  entries: Entry[],
+  activities: Activity[] = [],
+  weights: WeightRecord[] = [],
+): DayGroup[] {
+  const byDay = new Map<number, DayGroup>();
+  const groupOf = (day: number) => {
+    let group = byDay.get(day);
+    if (!group) {
+      group = { day, entries: [], activities: [] };
+      byDay.set(day, group);
+    }
+    return group;
+  };
+  for (const entry of entries) groupOf(startOfDay(entry.eatenAt)).entries.push(entry);
+  for (const activity of activities) groupOf(startOfDay(activity.doneAt)).activities.push(activity);
+  for (const weight of weights) groupOf(fromDateAndTime(weight.date, '00:00')).weight = weight;
+  const groups = [...byDay.values()].sort((a, b) => a.day - b.day);
+  for (const group of groups) {
+    group.entries.sort((a, b) => a.eatenAt - b.eatenAt || a.createdAt - b.createdAt);
+    group.activities.sort((a, b) => a.doneAt - b.doneAt || a.createdAt - b.createdAt);
   }
   return groups;
+}
+
+/** A day's food entries and activities in one list, ordered by time. */
+export type DayItem =
+  | { kind: 'entry'; time: number; entry: Entry }
+  | {
+      kind: 'activity';
+      time: number;
+      activity: Activity;
+    };
+
+export function dayItems(group: DayGroup): DayItem[] {
+  const items: DayItem[] = [
+    ...group.entries.map((entry) => ({ kind: 'entry' as const, time: entry.eatenAt, entry })),
+    ...group.activities.map((activity) => ({
+      kind: 'activity' as const,
+      time: activity.doneAt,
+      activity,
+    })),
+  ];
+  // Stable sort keeps entries before activities at the same minute.
+  return items.sort((a, b) => a.time - b.time);
 }
 
 /**

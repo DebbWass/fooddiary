@@ -50,6 +50,17 @@ export function createI18n(language: Language) {
   const monthFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
   const weekdayNarrow = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
   const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long' });
+  const shortDateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
+  const shortDateYearFormat = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: '2-digit',
+  });
+  const weightFormat = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const distanceFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 
   const t = (key: StringKey, params?: Params) => translate(language, key, params);
 
@@ -66,6 +77,22 @@ export function createI18n(language: Language) {
         : fullDateFormat.format(time),
     formatFullDate: (time: number) => fullDateFormat.format(time),
     formatMonth: (time: number) => monthFormat.format(time),
+    /** e.g. "8 Dec", or "8 Dec 25" when `withYear` is set (graph axis). */
+    formatShortDate: (time: number, withYear = false) =>
+      (withYear ? shortDateYearFormat : shortDateFormat).format(time),
+    /** Number only, one decimal, e.g. "62.4". */
+    formatKg: (kg: number) => weightFormat.format(kg),
+    /** e.g. "62.4 kg". */
+    formatWeight: (kg: number) => t('weightValue', { kg: weightFormat.format(kg) }),
+    /** e.g. "5.25 km". */
+    formatDistance: (km: number) => t('distanceValue', { km: distanceFormat.format(km) }),
+    /** e.g. "45 min", "1 h", "1 h 30 min". */
+    formatDuration: (minutes: number) => {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      if (h === 0) return t('durationMinutes', { m });
+      return m === 0 ? t('durationHours', { h }) : t('durationHoursMinutes', { h, m });
+    },
     /** "Today" / "Yesterday" / null. */
     relativeDayName: (time: number): string | null => {
       const today = startOfDay(Date.now());

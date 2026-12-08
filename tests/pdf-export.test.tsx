@@ -73,12 +73,16 @@ describe('pdf export in settings', () => {
     await screen.findByText('ייצוא ל-PDF');
   };
 
-  /** Waits until the print document for the current selection is ready (contains `text`). */
-  const waitForPrepared = async (text: string) => {
+  /**
+   * Waits until the print document for the current selection is ready: it contains `text`
+   * and not `absent` (so an older document for another selection does not count).
+   */
+  const waitForPrepared = async (text: string, absent?: string) => {
     await waitFor(() => {
       const roots = document.querySelectorAll('.print-root');
       expect(roots.length).toBe(1);
       expect(roots[0]!.textContent).toContain(text);
+      if (absent) expect(roots[0]!.textContent).not.toContain(absent);
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
   };
@@ -136,7 +140,7 @@ describe('pdf export in settings', () => {
     fireEvent.click(screen.getByText('טווח תאריכים'));
     fireEvent.input(screen.getByLabelText('מתאריך'), { target: { value: '2026-12-01' } });
     fireEvent.input(screen.getByLabelText('עד תאריך'), { target: { value: '2026-12-08' } });
-    await waitForPrepared('inside');
+    await waitForPrepared('inside', 'outside');
     fireEvent.click(screen.getByText('יצירת PDF'));
 
     expect(print).toHaveBeenCalledTimes(1);

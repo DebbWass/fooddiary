@@ -1,9 +1,10 @@
-import type { Language, MealType } from '../types';
-import { DEFAULT_MEAL_KEYS } from '../types';
+import type { Features, Language, MealType } from '../types';
+import { DEFAULT_FEATURES, DEFAULT_MEAL_KEYS } from '../types';
 import { SETTINGS_STORE, openDb, requestToPromise, transactionDone } from './db';
 
 const LANGUAGE_KEY = 'language';
 const MEAL_TYPES_KEY = 'mealTypes';
+const FEATURES_KEY = 'features';
 /** localStorage mirror so the UI can render in the right language before IndexedDB opens. */
 const LANGUAGE_CACHE_KEY = 'food-diary.language';
 
@@ -63,4 +64,17 @@ export async function getMealTypes(): Promise<MealType[]> {
 
 export async function setMealTypes(mealTypes: MealType[]): Promise<void> {
   await writeSetting(MEAL_TYPES_KEY, mealTypes);
+}
+
+/** Which optional trackers are switched on (CR-003). Off unless the user turned them on. */
+export async function getFeatures(): Promise<Features> {
+  const value = await readSetting<Partial<Features>>(FEATURES_KEY);
+  return {
+    activity: value?.activity === true,
+    weight: value?.weight === true,
+  };
+}
+
+export async function setFeatures(features: Features): Promise<void> {
+  await writeSetting(FEATURES_KEY, { ...DEFAULT_FEATURES, ...features });
 }

@@ -892,6 +892,195 @@ img {
   }
 }
 
+/* ---------- Activity & weight (FR-010, FR-011) ---------- */
+
+.tracker-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tracker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tracker-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.activity-details {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tracker-add {
+  align-self: flex-start;
+}
+
+.weight-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  inline-size: 100%;
+  padding: 12px 14px;
+  text-align: start;
+  color: inherit;
+}
+
+.weight-day:hover {
+  border-color: var(--accent);
+}
+
+.weight-value {
+  font-weight: 600;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+.weight-note {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.weight-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.weight-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.weight-toolbar .segment {
+  padding-inline: 12px;
+}
+
+.weight-card {
+  padding: 10px 8px;
+}
+
+.weight-chart svg {
+  display: block;
+  max-inline-size: 100%;
+  /* Time runs left to right in both languages; also makes text-anchor predictable. */
+  direction: ltr;
+}
+
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-label {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.weight-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.weight-list li + li {
+  border-block-start: 1px solid var(--border);
+}
+
+.weight-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+}
+
+.weight-row .weight-note {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+}
+
+.switch {
+  appearance: none;
+  position: relative;
+  inline-size: 48px;
+  block-size: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  transition: inset-inline-start 0.15s;
+}
+
+.switch:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch:checked::after {
+  inset-inline-start: 23px;
+}
+
 /* ---------- PDF export (print only) ---------- */
 
 .print-root {
@@ -989,4 +1178,10 @@ img {
   max-block-size: 30mm;
   object-fit: cover;
   border-radius: 4pt;
+}
+
+.print-weight {
+  font-weight: 600;
+  padding-block: 4pt;
+  border-block-end: 0.5pt solid #ddd;
 }

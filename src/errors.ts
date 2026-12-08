@@ -11,6 +11,14 @@ export function errorMessageKey(error: unknown): StringKey {
         return 'errorTextTooLong';
       case 'invalidDate':
         return 'errorInvalidDate';
+      case 'emptyActivityText':
+        return 'errorEmptyActivity';
+      case 'invalidDuration':
+        return 'errorInvalidDuration';
+      case 'invalidDistance':
+        return 'errorInvalidDistance';
+      case 'invalidWeight':
+        return 'errorInvalidWeight';
     }
   }
   return 'errorGeneric';

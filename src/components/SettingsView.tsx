@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Language, MealType } from '../types';
+import type { Features, Language, MealType } from '../types';
 import { useI18n } from '../i18n/i18n';
 import { getAllEntries, getEntriesInRange, upsertEntries } from '../data/entries';
+import { getActivitiesInRange, getAllActivities, upsertActivities } from '../data/activities';
+import { getAllWeights, getWeightsInRange, upsertWeights } from '../data/weights';
 import {
   backupFileName,
   buildTextExport,
@@ -21,6 +23,11 @@ const LANGUAGES: { value: Language; labelKey: 'languageHebrew' | 'languageEnglis
   { value: 'en', labelKey: 'languageEnglish' },
 ];
 
+const FEATURES: { key: keyof Features; labelKey: StringKey }[] = [
+  { key: 'activity', labelKey: 'featureActivity' },
+  { key: 'weight', labelKey: 'featureWeight' },
+];
+
 const PDF_MODES: { value: PdfRangeMode; labelKey: StringKey }[] = [
   { value: 'all', labelKey: 'pdfRangeAll' },
   { value: 'range', labelKey: 'pdfRangeDates' },
@@ -32,12 +39,17 @@ interface PdfPreparation {
   ready: PreparedPrint | null;
 }
 
-/** Language, meal types, backup and PDF export (FR-003, FR-007, FR-008, FR-009). */
+/**
+ * Language, meal types, optional trackers, backup and PDF export
+ * (FR-003, FR-007, FR-008, FR-009, FR-010, FR-011).
+ */
 export function SettingsView(props: {
   language: Language;
   onLanguageChange: (language: Language) => void;
   mealTypes: MealType[];
   onMealTypesChange: (mealTypes: MealType[]) => void;
+  features: Features;
+  onFeaturesChange: (features: Features) => void;
   onDataChanged: () => void;
   onMessage: (message: string) => void;
 }) {
@@ -58,6 +70,8 @@ export function SettingsView(props: {
   const pdfPreparation = useRef<PdfPreparation | null>(null);
 
   const pdfRange = pdfMode === 'range' ? resolveDateRange(pdfFrom, pdfTo) : null;
+  const withActivities = props.features.activity;
+  const withWeights = props.features.weight;
   const pdfKey = !pdfRange ? 'all' : pdfRange.ok ? `${pdfRange.start}-${pdfRange.end}` : null;
 
   // The document is prepared ahead of time, because iPhone Safari opens the print
@@ -70,8 +84,23 @@ export function SettingsView(props: {
       const entries = range
         ? await getEntriesInRange(range.start, range.end)
         : await getAllEntries();
+      const activities = !withActivities
+        ? []
+        : range
+          ? await getActivitiesInRange(range.start, range.end)
+          : await getAllActivities();
+      const weights = !withWeights
+        ? []
+        : range
+          ? await getWeightsInRange(
+              toDateInputValue(range.start),
+              toDateInputValue(addDays(range.end, -1)),
+            )
+          : await getAllWeights();
       return preparePrintDiary({
         entries,
+        activities,
+        weights,
         mealTypes: props.mealTypes,
         i18n,
         range,
@@ -93,7 +122,7 @@ export function SettingsView(props: {
       if (pdfPreparation.current === preparation) pdfPreparation.current = null;
     };
     // i18n changes exactly when the language does; pdfRange is derived from pdfKey.
-  }, [pdfKey, props.mealTypes, i18n, pdfDataVersion]);
+  }, [pdfKey, props.mealTypes, i18n, pdfDataVersion, withActivities, withWeights]);
 
   const renameMealType = (id: string, name: string) => {
     const trimmed = name.trim();
@@ -125,14 +154,22 @@ export function SettingsView(props: {
 
   const downloadBackup = () =>
     run(async () => {
-      const backup = await createBackup(await getAllEntries(), props.mealTypes);
+      // The backup always holds everything, also data of trackers that are switched off.
+      const backup = await createBackup(await getAllEntries(), props.mealTypes, {
+        activities: await getAllActivities(),
+        weights: await getAllWeights(),
+        features: props.features,
+      });
       const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
       downloadBlob(blob, backupFileName('json'));
     });
 
   const exportText = () =>
     run(async () => {
-      const text = buildTextExport(await getAllEntries(), props.mealTypes, i18n);
+      const text = buildTextExport(await getAllEntries(), props.mealTypes, i18n, {
+        activities: props.features.activity ? await getAllActivities() : [],
+        weights: props.features.weight ? await getAllWeights() : [],
+      });
       downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), backupFileName('txt'));
     });
 
@@ -155,9 +192,17 @@ export function SettingsView(props: {
       return;
     }
     // Tapped before the document was ready (e.g. many photos): wait, then print.
+    // If the document is replaced meanwhile (settings finished loading, a restore), follow it.
     return run(async () => {
-      const prepared = await preparation.promise;
-      if (pdfPreparation.current === preparation) printPrepared(prepared, !pdfRange);
+      let current: PdfPreparation | null = preparation;
+      while (current) {
+        const prepared = await current.promise;
+        if (pdfPreparation.current === current) {
+          printPrepared(prepared, !pdfRange);
+          return;
+        }
+        current = pdfPreparation.current;
+      }
     });
   };
 
@@ -176,8 +221,20 @@ export function SettingsView(props: {
         setRestoreStatus({ ok: false, text: t('restoreError') });
         return;
       }
-      const count = await upsertEntries(parsed.entries);
+      const count =
+        (await upsertEntries(parsed.entries)) +
+        (await upsertActivities(parsed.activities)) +
+        (await upsertWeights(parsed.weights));
       props.onMealTypesChange(mergeMealTypes(props.mealTypes, parsed.mealTypes));
+      // Show restored trackers; never switch one off.
+      if (
+        (parsed.features.activity && !props.features.activity) ||
+        (parsed.features.weight && !props.features.weight)
+      )
+        props.onFeaturesChange({
+          activity: props.features.activity || parsed.features.activity === true,
+          weight: props.features.weight || parsed.features.weight === true,
+        });
       props.onDataChanged();
       setPdfDataVersion((v) => v + 1);
       setRestoreStatus({ ok: true, text: t('restoreDone', { count }) });
@@ -263,6 +320,30 @@ export function SettingsView(props: {
             {t('mealTypeAdd')}
           </button>
         </form>
+      </section>
+
+      <section class="card settings-section" aria-labelledby="features-title">
+        <h3 id="features-title" class="section-title">
+          {t('featuresTitle')}
+        </h3>
+        <p class="muted">{t('featuresHint')}</p>
+        {FEATURES.map((f) => (
+          <label key={f.key} class="switch-row">
+            <span>{t(f.labelKey)}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              class="switch"
+              checked={props.features[f.key]}
+              onChange={(e) =>
+                props.onFeaturesChange({
+                  ...props.features,
+                  [f.key]: (e.currentTarget as HTMLInputElement).checked,
+                })
+              }
+            />
+          </label>
+        ))}
       </section>
 
       <section class="card settings-section" aria-labelledby="data-title">

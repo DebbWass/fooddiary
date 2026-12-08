@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.0] — 2026-12-08 (branch `claude/weight-activity-tracking-ec49c2`; awaiting PO review)
+
+### Added
+
+- Physical activity (FR-010, CR-003): free-text description, time, optional duration and distance;
+  on the day screen, in search, text/PDF export and backup
+- Weight (FR-011, CR-003): one neutral record per day with an optional note, and a weight screen
+  with a line graph (month / 3 months / year / all) and the records list
+- Settings → "More tracking": both trackers off by default; switching off hides, never deletes
+- Database version 2 (two new stores; existing entries kept) and backup format version 2
+  (version 1 files still restore)
+- 32 automated tests (88 in total)
+
+### Fixed
+
+- BUG-009: flaky PDF test; a tap before the PDF document was ready could do nothing if the
+  document was re-prepared meanwhile
+- BUG-010: weight graph dates clipped / reversed in Hebrew (found during development)
+
 ## [0.2.1] — 2026-12-07 (built for Cloudflare upload; iPhone retest pending)
 
 ### Fixed

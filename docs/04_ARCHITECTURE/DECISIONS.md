@@ -70,3 +70,13 @@ Prettier keeps formatting consistent. ESLint can be added later if the codebase 
   the user chooses "Save as PDF". The document title is set to an ASCII file name while printing.
 - **Consequences:** No dependency, correct Hebrew/RTL and mixed text, works offline, on Android, iOS and
   desktop. One extra step for the user (choose "Save as PDF"). Layout depends slightly on the browser.
+
+## ADR-011 — Activity and weight stores, own SVG graph (CR-003, approved D28)
+
+- **Context:** The PO asked for weight tracking with a graph and a physical-activity log.
+- **Decision:** Two new IndexedDB stores (database version 2). Weights are keyed by local date, which
+  enforces one weight per day. The graph is a small hand-written SVG line chart
+  (`utils/weightChart.ts` computes the geometry, `components/WeightView.tsx` draws it). The graph is
+  drawn left to right in both languages; its date labels keep the language's text direction.
+- **Consequences:** No chart library and no new dependency (the runtime stays `preact` only).
+  Backup format version 2; version 1 files still restore.

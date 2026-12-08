@@ -4,7 +4,16 @@ import { ENTRIES_STORE, openDb, requestToPromise, transactionDone } from './db';
 import { normalizeForSearch } from '../utils/text';
 
 export class ValidationError extends Error {
-  constructor(public readonly code: 'emptyText' | 'textTooLong' | 'invalidDate') {
+  constructor(
+    public readonly code:
+      | 'emptyText'
+      | 'emptyActivityText'
+      | 'textTooLong'
+      | 'invalidDate'
+      | 'invalidDuration'
+      | 'invalidDistance'
+      | 'invalidWeight',
+  ) {
     super(code);
     this.name = 'ValidationError';
   }

@@ -1,6 +1,16 @@
 # Handover
 
-_Last updated: 2026-12-07, session 3 (BUG-008: PDF export did nothing on iPhone)._
+_Last updated: 2026-12-08, session 4 (CR-003: weight tracking with a graph, physical activity)._
+
+**Session 4:** PO asked for weight tracking and a free-text physical-activity log (with duration and
+distance). Weight conflicted with the written vision ("not a weight-loss app"); the PO decided weight
+is recorded neutrally and asked for a graph (D28, CR-003). Implemented on branch
+`claude/weight-activity-tracking-ec49c2` as v0.3.0 — committed on that branch (PO approved the
+commit), not merged, not deployed. New: `data/activities.ts`, `data/weights.ts`, `utils/weightChart.ts`,
+`utils/numbers.ts`, `components/{ActivityEditor,ActivityList,WeightEditor,WeightView}.tsx`;
+IndexedDB version 2; backup format version 2. Both trackers are off by default (Settings → "More
+tracking"). Also fixed BUG-009 (flaky PDF test + a tap-before-ready edge case) and BUG-010.
+Next: PO reviews on the dev server / after deploy, approves merge to `main` + push + release.
 
 **Session 3:** PO reported that "Create PDF" does not respond on iPhone. Cause: `window.print()` was
 called after awaited IndexedDB/photo loading, so iOS Safari no longer treated it as part of the tap.
@@ -19,17 +29,19 @@ prepares the print document whenever the selection changes (`preparePrintDiary` 
 
 ## Key files
 
-| Area         | Files                                                                    |
-| ------------ | ------------------------------------------------------------------------ |
-| App shell    | `index.html`, `src/main.tsx`, `src/app.tsx`                              |
-| Screens      | `src/components/{DayView,CalendarView,SearchView,SettingsView}.tsx`      |
-| Entry UI     | `src/components/{QuickAdd,EntryFields,EntryList,EntryEditor,Dialog}.tsx` |
-| Data         | `src/data/{db,entries,settings}.ts`                                      |
-| Localization | `src/i18n/{strings.ts,i18n.tsx}`                                         |
-| PDF export   | `src/utils/pdfExport.ts`, `src/components/PrintDiary.tsx`, print CSS     |
-| Utilities    | `src/utils/{dates,meals,text,image,backup}.ts`                           |
-| Offline      | `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`           |
-| Tests        | `tests/*.test.ts(x)`                                                     |
+| Area         | Files                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| App shell    | `index.html`, `src/main.tsx`, `src/app.tsx`                                                       |
+| Screens      | `src/components/{DayView,CalendarView,SearchView,SettingsView}.tsx`                               |
+| Entry UI     | `src/components/{QuickAdd,EntryFields,EntryList,EntryEditor,Dialog}.tsx`                          |
+| Data         | `src/data/{db,entries,settings,activities,weights}.ts`                                            |
+| Localization | `src/i18n/{strings.ts,i18n.tsx}`                                                                  |
+| PDF export   | `src/utils/pdfExport.ts`, `src/components/PrintDiary.tsx`, print CSS                              |
+| Activity     | `src/data/activities.ts`, `src/components/{ActivityEditor,ActivityList}.tsx`                      |
+| Weight       | `src/data/weights.ts`, `src/utils/weightChart.ts`, `src/components/{WeightEditor,WeightView}.tsx` |
+| Utilities    | `src/utils/{dates,meals,text,image,backup}.ts`                                                    |
+| Offline      | `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`                                    |
+| Tests        | `tests/*.test.ts(x)`                                                                              |
 
 ## Pending approvals / decisions
 

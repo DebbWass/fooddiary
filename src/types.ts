@@ -36,3 +36,45 @@ export interface Entry {
 export type EntryDraft = Omit<Entry, 'id' | 'createdAt' | 'updatedAt'>;
 
 export const MAX_TEXT_LENGTH = 2000;
+
+/** A physical activity (FR-010). Description is free text, not chosen from a list. */
+export interface Activity {
+  id: string;
+  text: string;
+  /** Epoch milliseconds. */
+  doneAt: number;
+  /** Whole minutes. */
+  durationMin?: number;
+  /** Kilometres, up to two decimals. */
+  distanceKm?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type ActivityDraft = Omit<Activity, 'id' | 'createdAt' | 'updatedAt'>;
+
+/** At most one weight per day (FR-011). Recorded neutrally: no goals or judgments. */
+export interface WeightRecord {
+  /** Local date "YYYY-MM-DD"; also the key. */
+  date: string;
+  /** Kilograms, one decimal. */
+  kg: number;
+  note?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type WeightDraft = Pick<WeightRecord, 'date' | 'kg' | 'note'>;
+
+/** Optional trackers, switched on in Settings (off by default, D28). */
+export interface Features {
+  activity: boolean;
+  weight: boolean;
+}
+
+export const DEFAULT_FEATURES: Features = { activity: false, weight: false };
+
+export const MAX_DURATION_MIN = 24 * 60;
+export const MAX_DISTANCE_KM = 1000;
+export const MIN_WEIGHT_KG = 1;
+export const MAX_WEIGHT_KG = 500;

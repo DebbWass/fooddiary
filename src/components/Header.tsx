@@ -2,9 +2,9 @@ import { useI18n } from '../i18n/i18n';
 import type { StringKey } from '../i18n/strings';
 import { Icon, type IconName } from './Icon';
 
-export type View = 'day' | 'calendar' | 'search' | 'settings';
+export type View = 'day' | 'calendar' | 'search' | 'settings' | 'weight';
 
-const NAV: { view: Exclude<View, 'day'>; icon: IconName; label: StringKey }[] = [
+const NAV: { view: Exclude<View, 'day' | 'weight'>; icon: IconName; label: StringKey }[] = [
   { view: 'calendar', icon: 'calendar', label: 'navCalendar' },
   { view: 'search', icon: 'search', label: 'navSearch' },
   { view: 'settings', icon: 'settings', label: 'navSettings' },
@@ -15,6 +15,7 @@ const TITLES: Record<View, StringKey> = {
   calendar: 'calendarTitle',
   search: 'searchTitle',
   settings: 'settingsTitle',
+  weight: 'weightGraph',
 };
 
 export function Header(props: { view: View; onNavigate: (view: View) => void }) {

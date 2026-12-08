@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Entry, MealType } from '../types';
+import type { Activity, Entry, MealType } from '../types';
 import { useI18n } from '../i18n/i18n';
 import { searchEntries } from '../data/entries';
+import { searchActivities } from '../data/activities';
 import { useAsync } from '../hooks';
 import { startOfDay } from '../utils/dates';
 import { EntryList } from './EntryList';
+import { ActivityList } from './ActivityList';
 import { Icon } from './Icon';
 
-/** Simple free-text search (FR-006). */
+/** Simple free-text search (FR-006); also in activities when they are switched on (FR-010). */
 export function SearchView(props: {
   mealTypes: MealType[];
   dataVersion: number;
   onEdit: (entry: Entry) => void;
+  searchActivities: boolean;
+  onEditActivity: (activity: Activity) => void;
 }) {
   const i18n = useI18n();
   const { t } = i18n;
@@ -25,14 +29,26 @@ export function SearchView(props: {
     return () => clearTimeout(id);
   }, [query]);
 
-  const results = useAsync(() => searchEntries(debounced), [debounced, props.dataVersion]);
+  const found = useAsync(
+    async () => ({
+      entries: await searchEntries(debounced),
+      activities: props.searchActivities ? await searchActivities(debounced) : [],
+    }),
+    [debounced, props.dataVersion, props.searchActivities],
+  );
+  const results = found && [...found.entries, ...found.activities];
 
-  // Group newest day first; entries inside a day ascending (EntryList sorts).
-  const groups = new Map<number, Entry[]>();
-  for (const entry of results ?? []) {
-    const day = startOfDay(entry.eatenAt);
-    groups.set(day, [...(groups.get(day) ?? []), entry]);
-  }
+  // Group newest day first; items inside a day ascending (the lists sort).
+  const groups = new Map<number, { entries: Entry[]; activities: Activity[] }>();
+  const groupOf = (time: number) => {
+    const day = startOfDay(time);
+    const group = groups.get(day) ?? { entries: [], activities: [] };
+    groups.set(day, group);
+    return group;
+  };
+  for (const entry of found?.entries ?? []) groupOf(entry.eatenAt).entries.push(entry);
+  for (const activity of found?.activities ?? [])
+    groupOf(activity.doneAt).activities.push(activity);
 
   return (
     <section class="search" aria-labelledby="search-title">
@@ -72,12 +88,19 @@ export function SearchView(props: {
       </div>
 
       {debounced &&
-        [...groups.entries()].map(([day, entries]) => (
-          <section key={day} class="search-group">
-            <h3 class="group-title">{i18n.formatDay(day)}</h3>
-            <EntryList entries={entries} mealTypes={props.mealTypes} onEdit={props.onEdit} />
-          </section>
-        ))}
+        [...groups.entries()]
+          .sort(([a], [b]) => b - a)
+          .map(([day, group]) => (
+            <section key={day} class="search-group">
+              <h3 class="group-title">{i18n.formatDay(day)}</h3>
+              <EntryList
+                entries={group.entries}
+                mealTypes={props.mealTypes}
+                onEdit={props.onEdit}
+              />
+              <ActivityList activities={group.activities} onEdit={props.onEditActivity} />
+            </section>
+          ))}
     </section>
   );
 }
